@@ -110,5 +110,4 @@ Write-Host "" -ForegroundColor White
 Write-Host "To start the application:" -ForegroundColor Magenta
 Write-Host "npm run dev" -ForegroundColor White
 Write-Host "" -ForegroundColor White
-Write-Host "See DATABASE_SETUP_GUIDE.md for more options" -ForegroundColor Blue</content>
-<parameter name="filePath">c:\Users\Anton Ahmad Susilo\Documents\Anton\QA\BugTrackPro\setup-local-db-existing-fixed.ps1
+Write-Host "See DATABASE_SETUP_GUIDE.md for more options" -ForegroundColor Blue

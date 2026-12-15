@@ -11,7 +11,7 @@ Write-Host "🔍 Step 1: Checking for staged sensitive files..." -ForegroundColo
 
 $sensitivePatterns = @(
     "admin_login_response\.json",
-    "BugTrackPro-API\.postman_collection\.json",
+    "TrackWISE-API\.postman_collection\.json",
     "email-provider-settings\.json",
     "security-assessment-report\.json",
     "security-check-report\.json",

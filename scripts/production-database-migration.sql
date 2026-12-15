@@ -1,4 +1,4 @@
--- Production Database Migration Script for BugTrackPro
+-- Production Database Migration Script for TrackWISE
 -- Run this script in your Supabase SQL Editor to apply all necessary migrations
 
 -- ============================================

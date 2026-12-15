@@ -32,7 +32,7 @@ export default function AccessControlTab() {
 
     // Validate IP format
     try {
-      const ipSchema = z.string().ip({ version: 'v4' });
+      const ipSchema = z.ipv4();
       ipSchema.parse(sanitized.split('/')[0]); // Validate without CIDR
 
       if (config.ipWhitelist.includes(sanitized)) {
@@ -88,7 +88,7 @@ export default function AccessControlTab() {
     if (!sanitized) return;
 
     try {
-      const ipSchema = z.string().ip({ version: 'v4' });
+      const ipSchema = z.ipv4();
       ipSchema.parse(sanitized.split('/')[0]);
 
       if (config.ipBlacklist.includes(sanitized)) {

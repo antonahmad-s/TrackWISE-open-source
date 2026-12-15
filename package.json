@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": "24.22.1"
+    "node": "26.15.0"
   },
   "repository": {
     "type": "git",
@@ -15,9 +15,8 @@
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
     "dev:server": "tsx watch server/index-hono.ts",
     "dev:client": "vite --port 5173",
-    "dev:refactored": "concurrently \"tsx watch server/index-refactored.ts\" \"npm run dev:client\"",
     "dev:hono": "tsx watch server/index-hono.ts",
-    "dev:worker": "wrangler dev server/worker-refactored.ts --local",
+    "dev:worker": "wrangler dev server/worker.ts --local",
     "build": "npm run build:client",
     "build:client": "cross-env NODE_ENV=production VITE_API_URL=https://your-api.your-subdomain.workers.dev vite build",
     "start": "node dist/index.js",
@@ -39,7 +38,7 @@
     "test:all": "npm run test:unit && npm run test:api && npm run test:integration && npm run test:e2e",
     "test:watch": "vitest watch",
     "test:ci": "vitest run --coverage && playwright test",
-    "security:scan": "node scripts/security-scan.bat",
+    "security:scan": "scripts\\security-scan.bat",
     "security:scan:unix": "bash scripts/security-scan.sh",
     "security:audit": "npm audit --production",
     "security:audit:fix": "npm audit fix",
@@ -55,7 +54,7 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "seed:notifications": "node seed-notifications.js",
+    "seed:notifications": "node scripts/seed-notifications.js",
     "prepare": "husky",
     "test:a11y": "vitest run tests/accessibility.test.tsx",
     "test:a11y:watch": "vitest watch tests/accessibility.test.tsx"
@@ -72,8 +71,8 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.906.0",
     "@aws-sdk/s3-request-presigner": "^3.906.0",
-    "@hono/node-server": "^1.19.6",
-    "@hookform/resolvers": "^3.10.0",
+    "@hono/node-server": "^2.1.12",
+    "@hookform/resolvers": "^7.0.20",
     "@neondatabase/serverless": "^0.10.4",
     "@radix-ui/react-accordion": "^1.2.4",
     "@radix-ui/react-alert-dialog": "^1.1.7",
@@ -115,8 +114,8 @@
     "cmdk": "^1.1.1",
     "date-fns": "^3.6.0",
     "dotenv": "^17.2.3",
-    "drizzle-orm": "^0.39.3",
-    "drizzle-zod": "^0.7.0",
+    "drizzle-orm": "^0.45.4",
+    "drizzle-zod": "^0.8.3",
     "framer-motion": "^11.13.1",
     "hono": "^4.10.1",
     "isomorphic-dompurify": "^2.28.0",
@@ -147,7 +146,7 @@
     "tailwindcss-animate": "^1.0.7",
     "wouter": "^3.3.5",
     "ws": "^8.18.0",
-    "zod": "^3.24.2",
+    "zod": "^4.6.7",
     "zustand": "^5.0.9"
   },
   "devDependencies": {
@@ -170,7 +169,8 @@
     "@types/ws": "^8.5.13",
     "@typescript-eslint/eslint-plugin": "^8.46.3",
     "@typescript-eslint/parser": "^8.46.3",
-    "@vitest/ui": "^3.2.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
     "concurrently": "^9.2.1",
     "cross-env": "^10.1.0",
     "drizzle-kit": "^0.31.6",
@@ -191,7 +191,7 @@
     "tsx": "^4.20.5",
     "typescript": "5.6.3",
     "vite": "^7.1.12",
-    "vitest": "^3.2.4",
+    "vitest": "^5.1.2",
     "wrangler": "^4.43.0",
     "zod-validation-error": "^4.0.2"
   },

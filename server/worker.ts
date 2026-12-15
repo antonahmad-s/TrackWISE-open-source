@@ -7315,7 +7315,7 @@ app.get('/api/notifications/email-templates', authGuard, async (c) => {
           </div>
           <p><a href="{bug_url}" style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Bug Details</a></p>
           <hr>
-          <p style="color: #666; font-size: 12px;">Sent from BugTrackPro</p>
+          <p style="color: #666; font-size: 12px;">Sent from TrackWISE</p>
         </div>
       `,
       bug_status_changed_subject: 'Bug Status Changed: {bug_title}',
@@ -7332,7 +7332,7 @@ app.get('/api/notifications/email-templates', authGuard, async (c) => {
           </div>
           <p><a href="{bug_url}" style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Bug Details</a></p>
           <hr>
-          <p style="color: #666; font-size: 12px;">Sent from BugTrackPro</p>
+          <p style="color: #666; font-size: 12px;">Sent from TrackWISE</p>
         </div>
       `,
       bug_commented_subject: 'New Comment on Bug: {bug_title}',
@@ -7350,7 +7350,7 @@ app.get('/api/notifications/email-templates', authGuard, async (c) => {
           </div>
           <p><a href="{bug_url}" style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Bug Details</a></p>
           <hr>
-          <p style="color: #666; font-size: 12px;">Sent from BugTrackPro</p>
+          <p style="color: #666; font-size: 12px;">Sent from TrackWISE</p>
         </div>
       `,
       bug_created_subject: 'New Bug Created: {bug_title}',
@@ -7368,7 +7368,7 @@ app.get('/api/notifications/email-templates', authGuard, async (c) => {
           </div>
           <p><a href="{bug_url}" style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Bug Details</a></p>
           <hr>
-          <p style="color: #666; font-size: 12px;">Sent from BugTrackPro</p>
+          <p style="color: #666; font-size: 12px;">Sent from TrackWISE</p>
         </div>
       `,
       bug_updated_subject: 'Bug Updated: {bug_title}',
@@ -7385,7 +7385,7 @@ app.get('/api/notifications/email-templates', authGuard, async (c) => {
           </div>
           <p><a href="{bug_url}" style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Bug Details</a></p>
           <hr>
-          <p style="color: #666; font-size: 12px;">Sent from BugTrackPro</p>
+          <p style="color: #666; font-size: 12px;">Sent from TrackWISE</p>
         </div>
       `,
     };

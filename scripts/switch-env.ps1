@@ -58,5 +58,4 @@ if ($Environment -eq "local") {
 Write-Host ""
 Write-Host "================================================" -ForegroundColor Cyan
 Write-Host "Environment switch completed!" -ForegroundColor Green
-Write-Host "================================================" -ForegroundColor Cyan</content>
-<parameter name="filePath">c:\Users\Anton Ahmad Susilo\Documents\Anton\QA\BugTrackPro\switch-env.ps1
+Write-Host "================================================" -ForegroundColor Cyan

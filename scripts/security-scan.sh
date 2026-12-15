@@ -6,7 +6,7 @@
 set -e
 
 echo "========================================="
-echo "🔒 BugTrackPro Security Scan"
+echo "🔒 TrackWISE Security Scan"
 echo "========================================="
 echo ""
 

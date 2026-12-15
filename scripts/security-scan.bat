@@ -3,7 +3,7 @@ REM Automated Security Scan Script for Windows
 REM Runs SAST, dependency scanning, and reports findings
 
 echo =========================================
-echo 🔒 BugTrackPro Security Scan
+echo 🔒 TrackWISE Security Scan
 echo =========================================
 echo.
 

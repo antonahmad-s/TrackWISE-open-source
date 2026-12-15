@@ -1,7 +1,7 @@
 import { useEffect, useMemo, Suspense, lazy } from 'react';
 import { useLocation } from 'wouter';
 import { useForm, FormProvider } from 'react-hook-form';
-import type { FieldErrors } from 'react-hook-form';
+import type { FieldErrors, Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasPermission } from '@/lib/permissions';
@@ -96,7 +96,10 @@ export default function CreateBug() {
   }, [customParameters]);
 
   // ✅ Form initialization with memoized schema
-  const resolver = useMemo(() => zodResolver(dynamicSchema), [dynamicSchema]);
+  const resolver = useMemo(
+    () => zodResolver(dynamicSchema) as unknown as Resolver<CreateBugFormData>,
+    [dynamicSchema]
+  );
 
   const form = useForm<CreateBugFormData>({
     resolver,
@@ -154,8 +157,7 @@ export default function CreateBug() {
     processFormErrors(errors);
 
     const firstField = Object.keys(errors)[0] as
-      | keyof CreateBugFormData
-      | undefined;
+      keyof CreateBugFormData | undefined;
     const firstErrorMessage = firstField
       ? errors[firstField]?.message || 'Form belum lengkap'
       : 'Form belum lengkap';

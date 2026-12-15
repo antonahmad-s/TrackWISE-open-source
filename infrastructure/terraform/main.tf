@@ -1,4 +1,4 @@
-# Terraform Configuration for BugTrackPro S3 Infrastructure
+# Terraform Configuration for TrackWISE S3 Infrastructure
 # Automates creation of S3 bucket with security best practices
 
 terraform {
@@ -16,7 +16,7 @@ terraform {
 variable "bucket_name" {
   description = "S3 bucket name for file uploads"
   type        = string
-  default     = "bugtrackpro-uploads"
+  default     = "TrackWISE-uploads"
 }
 
 variable "aws_region" {
@@ -41,7 +41,7 @@ resource "aws_s3_bucket" "uploads" {
   bucket = var.bucket_name
 
   tags = {
-    Name        = "BugTrackPro Uploads"
+    Name        = "TrackWISE Uploads"
     Environment = var.environment
     ManagedBy   = "Terraform"
   }
@@ -103,7 +103,7 @@ resource "aws_s3_bucket_cors_configuration" "uploads" {
   cors_rule {
     allowed_headers = ["*"]
     allowed_methods = ["GET", "PUT", "POST", "DELETE"]
-    allowed_origins = ["https://bugtrackpro.com"] # Replace with your domain
+    allowed_origins = ["https://TrackWISE.com"] # Replace with your domain
     expose_headers  = ["ETag"]
     max_age_seconds = 3000
   }
@@ -149,22 +149,22 @@ data "aws_iam_policy_document" "s3_access" {
 
 # IAM Policy
 resource "aws_iam_policy" "s3_access" {
-  name        = "BugTrackProS3Policy"
-  description = "Least privilege policy for BugTrackPro S3 access"
+  name        = "TrackWISES3Policy"
+  description = "Least privilege policy for TrackWISE S3 access"
   policy      = data.aws_iam_policy_document.s3_access.json
 
   tags = {
-    Name        = "BugTrackPro S3 Policy"
+    Name        = "TrackWISE S3 Policy"
     Environment = var.environment
   }
 }
 
 # IAM User (for application)
 resource "aws_iam_user" "app_user" {
-  name = "bugtrackpro-app"
+  name = "TrackWISE-app"
 
   tags = {
-    Name        = "BugTrackPro Application User"
+    Name        = "TrackWISE Application User"
     Environment = var.environment
   }
 }

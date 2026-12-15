@@ -594,4 +594,3 @@ SELECT '1. Configure your email provider settings in email_provider_settings tab
 SELECT '2. Configure your Telegram bot settings in telegram_provider_settings table' as step2;
 SELECT '3. Update email templates in email_templates table if needed' as step3;
 SELECT '4. Test the notification system' as step4;
-<parameter name="filePath">c:\Users\Anton Ahmad Susilo\Documents\Anton\QA\BugTrackPro\scripts\supabase-migration-safe.sql

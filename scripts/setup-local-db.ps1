@@ -150,5 +150,4 @@ Write-Host "🚀 To start the application:" -ForegroundColor Magenta
 Write-Host "   .\switch-env.ps1 -Environment local" -ForegroundColor White
 Write-Host "   npm run dev" -ForegroundColor White
 Write-Host "" -ForegroundColor White
-Write-Host "📖 For more information, see: DATABASE_SETUP_GUIDE.md" -ForegroundColor Blue</content>
-<parameter name="filePath">c:\Users\Anton Ahmad Susilo\Documents\Anton\QA\BugTrackPro\setup-local-db.ps1
+Write-Host "📖 For more information, see: DATABASE_SETUP_GUIDE.md" -ForegroundColor Blue

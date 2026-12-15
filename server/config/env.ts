@@ -14,8 +14,6 @@ import { logger } from '../lib/logger';
 // Helper: Transform string boolean to actual boolean
 const stringToBoolean = z
   .string()
-  .transform((val) => val === 'true')
-  .optional()
   .default('false')
   .transform((val) => val === 'true');
 
@@ -263,7 +261,7 @@ export function validateEnv(): Env {
     if (error instanceof z.ZodError) {
       logger.error('❌ Environment variable validation failed:');
 
-      error.errors.forEach((err) => {
+      error.issues.forEach((err) => {
         const path = err.path.join('.');
         logger.error(`   • ${path}: ${err.message}`);
       });
@@ -292,7 +290,7 @@ export function validateWorkerEnv(env: Record<string, unknown>): Env {
     return envSchema.parse(env);
   } catch (error) {
     if (error instanceof z.ZodError) {
-      console.error('Worker environment validation failed:', error.errors);
+      console.error('Worker environment validation failed:', error.issues);
     }
     throw error;
   }

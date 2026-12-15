@@ -57,7 +57,7 @@ export function useCustomParameters(baseSchema: z.ZodObject<any>) {
         // Number field with min/max validation
         // Accept strings from inputs and coerce to number using preprocess
         let baseNumber = z.number({
-          invalid_type_error: `${param.fieldLabel} must be a number`,
+          error: `${param.fieldLabel} must be a number`,
         });
 
         // Add min/max constraints if defined
@@ -108,29 +108,28 @@ export function useCustomParameters(baseSchema: z.ZodObject<any>) {
 
             return true;
           },
-          (val) => {
-            if (!val && param.required === 1) {
-              return { message: `${param.fieldLabel} is required` };
-            }
-            const date = new Date(val);
-            if (isNaN(date.getTime())) {
-              return { message: `${param.fieldLabel} must be a valid date` };
-            }
-            if (minDate && date < minDate) {
-              return {
-                message: `${
+          {
+            error: (iss) => {
+              const val = String(iss.input ?? '');
+              if (!val && param.required === 1) {
+                return `${param.fieldLabel} is required`;
+              }
+              const date = new Date(val);
+              if (isNaN(date.getTime())) {
+                return `${param.fieldLabel} must be a valid date`;
+              }
+              if (minDate && date < minDate) {
+                return `${
                   param.fieldLabel
-                } must be on or after ${minDate.toLocaleDateString()}`,
-              };
-            }
-            if (maxDate && date > maxDate) {
-              return {
-                message: `${
+                } must be on or after ${minDate.toLocaleDateString()}`;
+              }
+              if (maxDate && date > maxDate) {
+                return `${
                   param.fieldLabel
-                } must be on or before ${maxDate.toLocaleDateString()}`,
-              };
-            }
-            return { message: `${param.fieldLabel} is invalid` };
+                } must be on or before ${maxDate.toLocaleDateString()}`;
+              }
+              return `${param.fieldLabel} is invalid`;
+            },
           }
         );
 
