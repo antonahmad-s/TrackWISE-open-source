@@ -173,22 +173,22 @@ export function AppSidebar() {
             <div className="flex h-8 w-40 items-center justify-center rounded-md">
               <img
                 src={Logo}
-                alt="TrackWise logo"
+                alt="TrackWISE logo"
                 className="h-40 w-40 object-contain"
               />
             </div>
             {/* <div
               className="flex h-8 w-40 items-center justify-center gap-2 select-none rounded-md"
-              aria-label="TrackWise logo"
+              aria-label="TrackWISE logo"
             >
               <img
                 src={Logo}
-                alt="TrackWise logo"
+                alt="TrackWISE logo"
                 className="h-8 w-auto sm:h-10 md:h-12 lg:h-14 object-contain"
               />
             </div> */}
             {/* <div className="flex flex-col">
-              <span className="text-lg font-bold">TrackWise</span>
+              <span className="text-lg font-bold">TrackWISE</span>
               <span className="text-xs text-muted-foreground">v1.0.0</span>
             </div> */}
           </div>

@@ -1,4 +1,4 @@
-// server/worker.ts - Cloudflare Workers dengan Hono
+// server/worker.ts - Cloudflare Workers with Hono
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
@@ -266,7 +266,7 @@ async function sendMailerSendEmail(
         name:
           emailSettings.mailersend_from_name ||
           emailSettings.from_name ||
-          'TrackWise',
+          'TrackWISE',
       },
       to: [
         {
@@ -3124,7 +3124,7 @@ app.post('/api/auth/profile/photo', authGuard, async (c) => {
   }
 });
 
-// Serve file dari R2 dengan security dan CDN optimization
+// Serve files from R2 with security headers and CDN optimization
 app.get('/uploads/*', async (c) => {
   try {
     const key = c.req.path.replace(/^\/uploads\//, '');
@@ -4586,8 +4586,10 @@ app.patch('/api/integrations/sheets/bugs', sheetAuthGuard, async (c) => {
         }
 
         // Create activity logs for changes
-        // Get current user ID (should be service account or authenticated user)
-        const userId = '550e8400-e29b-41d4-a716-446655440003'; // Default to Demo QA user for sheet updates
+        // Attribute changes to the authenticated caller. For the sheet-token
+        // principal this is SHEET_SYNC_USER_ID (must be an existing user id).
+        const actor = c.get('user') as { sub?: string; id?: string } | undefined;
+        const userId = actor?.sub || actor?.id || '';
 
         // Log status change
         if (updateData.status && updateData.status !== bug.status) {
@@ -6906,25 +6908,25 @@ app.post('/api/notifications/test-email', authGuard, async (c) => {
     // Prepare email data
     const emailData = {
       to: userData.email,
-      subject: 'Test Email - TrackWise Notification System',
+      subject: 'Test Email - TrackWISE Notification System',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <h2 style="color: #333;">TrackWise Test Email</h2>
+          <h2 style="color: #333;">TrackWISE Test Email</h2>
           <p>Hello ${userData.username || 'User'},</p>
-          <p>This is a test email from the TrackWise notification system.</p>
+          <p>This is a test email from the TrackWISE notification system.</p>
           <p><strong>Email sent to:</strong> ${userData.email}</p>
           <p><strong>Timestamp:</strong> ${new Date().toISOString()}</p>
           <p>If you received this email, the notification system is working correctly!</p>
           <hr>
-          <p style="color: #666; font-size: 12px;">This is an automated test message from TrackWise.</p>
+          <p style="color: #666; font-size: 12px;">This is an automated test message from TrackWISE.</p>
         </div>
       `,
       text: `
-TrackWise Test Email
+TrackWISE Test Email
 
 Hello ${userData.username || 'User'},
 
-This is a test email from the TrackWise notification system.
+This is a test email from the TrackWISE notification system.
 
 Email sent to: ${userData.email}
 Timestamp: ${new Date().toISOString()}
@@ -6932,7 +6934,7 @@ Timestamp: ${new Date().toISOString()}
 If you received this email, the notification system is working correctly!
 
 ---
-This is an automated test message from TrackWise.
+This is an automated test message from TrackWISE.
       `,
     };
 
@@ -6948,7 +6950,7 @@ This is an automated test message from TrackWise.
           {
             var: 'notification_message',
             value:
-              'This is a test email from TrackWise Bug Tracking System. Your email notifications are working correctly!',
+              'This is a test email from TrackWISE Bug Tracking System. Your email notifications are working correctly!',
           },
           { var: 'bug_title', value: 'Test Email' },
           { var: 'bug_id', value: 'TEST-001' },
@@ -7086,7 +7088,7 @@ app.get('/api/notifications/email-provider', authGuard, async (c) => {
       // MailerSend specific
       mailersend_base_url: 'https://api.mailersend.com/v1',
       mailersend_from_email: '',
-      mailersend_from_name: 'TrackWise',
+      mailersend_from_name: 'TrackWISE',
       // Template IDs
       mailersend_template_test_email: '',
       mailersend_template_bug_assigned: '',
@@ -7180,7 +7182,7 @@ app.put('/api/notifications/email-provider', authGuard, async (c) => {
       settings.mailersend_base_url =
         body.mailersend_base_url || 'https://api.mailersend.com/v1';
       settings.mailersend_from_email = body.mailersend_from_email || null;
-      settings.mailersend_from_name = body.mailersend_from_name || 'TrackWise';
+      settings.mailersend_from_name = body.mailersend_from_name || 'TrackWISE';
 
       // Template IDs
       settings.mailersend_template_test_email =
@@ -13071,7 +13073,7 @@ app.get('*', async (c) => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>TrackWise - Professional Bug Tracking System</title>
+    <title>TrackWISE - Professional Bug Tracking System</title>
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />

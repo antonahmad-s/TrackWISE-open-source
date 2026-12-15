@@ -1,5 +1,5 @@
 @echo off
-REM Script untuk mengelola Docker containers untuk development
+REM Script to manage the Docker containers used for development
 
 if "%1"=="" goto help
 if "%1"=="start" goto start

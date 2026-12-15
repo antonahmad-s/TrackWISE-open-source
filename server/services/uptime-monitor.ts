@@ -66,7 +66,7 @@ class UptimeMonitor {
       const response = await fetch(endpoint.url, {
         method: 'GET',
         headers: {
-          'User-Agent': 'TrackWise-Uptime-Monitor/1.0',
+          'User-Agent': 'TrackWISE-Uptime-Monitor/1.0',
         },
         signal: AbortSignal.timeout(10000), // 10 second timeout
       });

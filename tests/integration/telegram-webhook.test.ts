@@ -78,7 +78,7 @@ describe('Telegram Webhook Integration', () => {
         expect.stringContaining('/sendMessage'),
         expect.objectContaining({
           method: 'POST',
-          body: expect.stringContaining('Welcome to TrackWise'),
+          body: expect.stringContaining('Welcome to TrackWISE'),
         })
       );
     });
@@ -192,7 +192,7 @@ describe('Telegram Webhook Integration', () => {
             from: {
               id: 123456789, // Bot ID
               is_bot: true,
-              first_name: 'TrackWise Bot',
+              first_name: 'TrackWISE Bot',
             },
             chat: {
               id: 123456,
@@ -236,7 +236,7 @@ describe('Telegram Webhook Integration', () => {
             from: {
               id: 123456789,
               is_bot: true,
-              first_name: 'TrackWise Bot',
+              first_name: 'TrackWISE Bot',
             },
             chat: {
               id: 123456,
@@ -393,7 +393,7 @@ describe('Telegram Webhook Integration', () => {
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/sendMessage'),
         expect.objectContaining({
-          body: expect.stringContaining('Welcome to TrackWise'),
+          body: expect.stringContaining('Welcome to TrackWISE'),
         })
       );
     });

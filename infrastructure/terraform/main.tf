@@ -16,7 +16,13 @@ terraform {
 variable "bucket_name" {
   description = "S3 bucket name for file uploads"
   type        = string
-  default     = "TrackWISE-uploads"
+  default     = "trackwise-uploads" # S3 bucket names must be globally unique and lowercase
+}
+
+variable "allowed_origins" {
+  description = "Frontend origins allowed to upload directly from the browser"
+  type        = list(string)
+  default     = ["https://app.example.com"]
 }
 
 variable "aws_region" {
@@ -103,7 +109,7 @@ resource "aws_s3_bucket_cors_configuration" "uploads" {
   cors_rule {
     allowed_headers = ["*"]
     allowed_methods = ["GET", "PUT", "POST", "DELETE"]
-    allowed_origins = ["https://TrackWISE.com"] # Replace with your domain
+    allowed_origins = var.allowed_origins
     expose_headers  = ["ETag"]
     max_age_seconds = 3000
   }

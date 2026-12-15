@@ -8,3 +8,7 @@ SUPABASE_SERVICE_ROLE_KEY=
 ALLOWED_ORIGINS=http://localhost:5173
 APP_URL=http://localhost:5173
 TELEGRAM_WEBHOOK_SECRET=
+# Optional: Google Sheets integration
+SHEET_SYNC_TOKEN=
+# Existing user id that sheet-driven changes are attributed to
+SHEET_SYNC_USER_ID=

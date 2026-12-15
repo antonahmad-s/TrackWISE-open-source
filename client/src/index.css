@@ -345,7 +345,7 @@
   }
 }
 
-/* ===== Utilities untuk konsistensi warna ===== */
+/* ===== Utilities for consistent colors ===== */
 @layer utilities {
   /* Primary (button/bg/text/border/ring) */
   .bg-primary {

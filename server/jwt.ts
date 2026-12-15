@@ -44,8 +44,8 @@ export function generateAccessToken(
 
   return jwt.sign(payload, JWT_ACCESS_SECRET, {
     expiresIn: ACCESS_TOKEN_EXPIRY as string,
-    issuer: 'TrackWise',
-    audience: 'TrackWise-api',
+    issuer: 'TrackWISE',
+    audience: 'TrackWISE-api',
   } as jwt.SignOptions);
 }
 
@@ -68,8 +68,8 @@ export function generateRefreshToken(
 
   return jwt.sign(payload, JWT_REFRESH_SECRET, {
     expiresIn: expiresIn,
-    issuer: 'TrackWise',
-    audience: 'TrackWise-api',
+    issuer: 'TrackWISE',
+    audience: 'TrackWISE-api',
   } as jwt.SignOptions);
 }
 
@@ -77,8 +77,8 @@ export function generateRefreshToken(
 export function verifyAccessToken(token: string): JwtPayload | null {
   try {
     const decoded = jwt.verify(token, JWT_ACCESS_SECRET, {
-      issuer: 'TrackWise',
-      audience: 'TrackWise-api',
+      issuer: 'TrackWISE',
+      audience: 'TrackWISE-api',
     }) as JwtPayload;
     return decoded;
   } catch (error) {
@@ -90,8 +90,8 @@ export function verifyAccessToken(token: string): JwtPayload | null {
 export function verifyRefreshToken(token: string): JwtPayload | null {
   try {
     const decoded = jwt.verify(token, JWT_REFRESH_SECRET, {
-      issuer: 'TrackWise',
-      audience: 'TrackWise-api',
+      issuer: 'TrackWISE',
+      audience: 'TrackWISE-api',
     }) as JwtPayload;
     return decoded;
   } catch (error) {

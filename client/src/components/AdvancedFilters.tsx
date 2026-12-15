@@ -653,7 +653,7 @@ function ActiveFilterTags({
   userOptions,
 }: ActiveFilterTagsProps) {
   const formatDate = useCallback((date: Date) => {
-    return new Intl.DateTimeFormat('id-ID', {
+    return new Intl.DateTimeFormat(undefined, {
       day: '2-digit',
       month: 'short',
       year: 'numeric',

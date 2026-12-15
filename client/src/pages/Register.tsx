@@ -88,11 +88,11 @@ export default function Register() {
           {/* Logo - Static, No Rotation, Responsive */}
           <div
             className="flex items-center justify-center gap-2 mb-4 -mt-12 select-none"
-            aria-label="TrackWise logo"
+            aria-label="TrackWISE logo"
           >
             {/* Icon - Responsive sizes */}
             {/* Text Logo - Responsive sizes */}
-            <img src={Logo} alt="TrackWise" className="h-44 -mb-16" />
+            <img src={Logo} alt="TrackWISE" className="h-44 -mb-16" />
           </div>
 
           <CardTitle as="h1" className="text-2xl text-center">

@@ -789,7 +789,7 @@ export class TelegramService {
     try {
       await this.sendUserMessage(
         chatId,
-        'Gunakan /help untuk melihat daftar perintah.'
+        'Use /help to see the list of commands.'
       );
     } catch (error) {
       logger.error('Failed to send default reply:', error);
@@ -902,7 +902,7 @@ export class TelegramService {
     if (!username) {
       await this.sendUserMessage(
         chatId,
-        'Warning: Username Telegram belum diatur. Buka Settings -> Username lalu jalankan /start lagi.'
+        'Warning: your Telegram username is not set. Open Settings -> Username, then run /start again.'
       );
       return;
     }
@@ -921,7 +921,7 @@ export class TelegramService {
         chatId,
         `Username @${escapeMarkdown(
           username
-        )} belum terdaftar. Hubungi admin atau gunakan /subscribe <token>.`,
+        )} is not registered. Contact an admin or use /subscribe <token>.`,
         { parse_mode: 'Markdown' }
       );
       return;
@@ -939,9 +939,9 @@ export class TelegramService {
 
     await this.sendUserMessage(
       chatId,
-      `Selamat datang, ${escapeMarkdown(
+      `Welcome, ${escapeMarkdown(
         rows[0].username || username
-      )}. Notifikasi Telegram aktif.`,
+      )}. Telegram notifications are enabled.`,
       { parse_mode: 'Markdown' }
     );
 
@@ -956,7 +956,7 @@ export class TelegramService {
   private async handleHelpCommand(chatId: string) {
     await this.sendUserMessage(
       chatId,
-      '*Perintah:*\n/subscribe <token> - Hubungkan akun\n/unsubscribe - Putuskan koneksi Telegram\n/mybugs - Lihat daftar bug\n/status - Status server TrackWise\n/ping - Tes koneksi\n/help - Tampilkan bantuan',
+      '*Commands:*\n/subscribe <token> - Link your account\n/unsubscribe - Disconnect Telegram\n/mybugs - List your bugs\n/status - TrackWISE server status\n/ping - Test the connection\n/help - Show help',
       { parse_mode: 'Markdown', disable_web_page_preview: true }
     );
   }
@@ -967,12 +967,12 @@ export class TelegramService {
       const statusLabel = data?.status ? String(data.status) : 'OK';
       await this.sendUserMessage(
         chatId,
-        `TrackWise status: ${escapeMarkdown(statusLabel)}`,
+        `TrackWISE status: ${escapeMarkdown(statusLabel)}`,
         { parse_mode: 'Markdown' }
       );
     } catch (error) {
       logger.error('Failed to fetch status:', error);
-      await this.sendUserMessage(chatId, 'TrackWise status: ERROR');
+      await this.sendUserMessage(chatId, 'TrackWISE status: ERROR');
     }
   }
 
@@ -987,7 +987,7 @@ export class TelegramService {
     if (!token) {
       await this.sendUserMessage(
         chatId,
-        '❌ Please provide a token: /subscribe <token>\n\nYou can get your token from Profile > Telegram Integration in TrackWise.'
+        '❌ Please provide a token: /subscribe <token>\n\nYou can get your token from Profile > Telegram Integration in TrackWISE.'
       );
       return;
     }
@@ -1057,7 +1057,7 @@ export class TelegramService {
       logger.error('Failed to subscribe user via Telegram:', error);
       await this.sendUserMessage(
         chatId,
-        '❌ Token is invalid or has already been used. Please generate a new token from your TrackWise profile.'
+        '❌ Token is invalid or has already been used. Please generate a new token from your TrackWISE profile.'
       );
     }
   }
@@ -1068,7 +1068,7 @@ export class TelegramService {
   ) {
     const user = await this.getUserByChatId(chatId, String(message.from.id));
     if (!user) {
-      await this.sendUserMessage(chatId, 'Akun belum terhubung.');
+      await this.sendUserMessage(chatId, 'Account is not linked yet.');
       return;
     }
 
@@ -1081,7 +1081,7 @@ export class TelegramService {
         }),
       });
     } catch (error) {
-      logger.warn('Failed to unlink Telegram account from TrackWise:', error);
+      logger.warn('Failed to unlink Telegram account from TrackWISE:', error);
     }
 
     await db
@@ -1120,7 +1120,7 @@ export class TelegramService {
 
     const text = await response.text();
     if (!response.ok) {
-      throw new Error(`TrackWise API ${response.status}: ${text}`);
+      throw new Error(`TrackWISE API ${response.status}: ${text}`);
     }
 
     if (!text) return null;
@@ -1179,7 +1179,7 @@ export class TelegramService {
     const user = await this.getUserByChatId(chatId);
 
     if (!user) {
-      await this.sendUserMessage(chatId, 'Hubungkan dulu: /subscribe <token>');
+      await this.sendUserMessage(chatId, 'Link your account first: /subscribe <token>');
       return;
     }
 
@@ -1193,7 +1193,7 @@ export class TelegramService {
 
       const items = Array.isArray(data?.items) ? data.items : [];
       if (!items.length) {
-        await this.sendUserMessage(chatId, 'Belum ada bug yang ditugaskan.');
+        await this.sendUserMessage(chatId, 'No bugs are assigned to you.');
         return;
       }
 
@@ -1212,7 +1212,7 @@ export class TelegramService {
       });
     } catch (error) {
       logger.error('Failed to load bug list:', error);
-      await this.sendUserMessage(chatId, 'Gagal memuat daftar bug.');
+      await this.sendUserMessage(chatId, 'Failed to load the bug list.');
     }
   }
 
@@ -1411,9 +1411,9 @@ export class TelegramService {
         `🔥 Critical: *${stats?.critical || 0}*`,
         `🔺 High Priority: *${stats?.high_priority || 0}*`,
         '',
-        `_Last updated: ${new Date().toLocaleString('id-ID', {
-          timeZone: 'Asia/Jakarta',
-        })} WIB_`,
+        `_Last updated: ${new Date().toLocaleString('en-US', {
+          timeZone: 'UTC',
+        })} UTC_`,
       ];
 
       const keyboard: InlineKeyboardMarkup = {
@@ -1680,7 +1680,7 @@ export class TelegramService {
     if (!user) {
       await this.answerCallbackQuery(
         callback.id,
-        'Hubungkan akun dengan /subscribe.',
+        'Link your account with /subscribe.',
         true
       );
       return;
@@ -1713,8 +1713,8 @@ export class TelegramService {
       await this.sendBugDetail(chatId, bugId);
     }
 
-    await this.answerCallbackQuery(callback.id, 'Bug ditugaskan.');
-    await this.sendUserMessage(chatId, 'Bug ditugaskan kepadamu.');
+    await this.answerCallbackQuery(callback.id, 'Bug assigned.');
+    await this.sendUserMessage(chatId, 'The bug was assigned to you.');
   }
 
   private async closeBugFromCallback(
@@ -1749,8 +1749,8 @@ export class TelegramService {
       await this.sendBugDetail(chatId, bugId);
     }
 
-    await this.answerCallbackQuery(callback.id, 'Bug ditutup.');
-    await this.sendUserMessage(chatId, 'Bug berhasil ditutup.');
+    await this.answerCallbackQuery(callback.id, 'Bug closed.');
+    await this.sendUserMessage(chatId, 'The bug was closed.');
   }
 
   // 🆕 ENHANCEMENT: Handle notification toggle callbacks

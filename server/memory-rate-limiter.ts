@@ -1,10 +1,10 @@
 /**
- * In-Memory Rate Limiter untuk Cloudflare Workers
+ * In-memory rate limiter for Cloudflare Workers
  *
- * TIDAK menggunakan KV - GRATIS selamanya!
+ * Does not use KV, so it has no KV usage cost.
  *
- * Catatan: Rate limit per worker instance, bukan global.
- * Cocok untuk aplikasi kecil-menengah dengan traffic normal.
+ * Note: limits are per Worker instance, not global.
+ * Suitable for small and medium apps with normal traffic.
  */
 
 import { Context, MiddlewareHandler } from 'hono';
@@ -73,14 +73,14 @@ const getClientKey = (
 /**
  * In-Memory Rate Limiter Middleware
  *
- * KELEBIHAN:
- * - ✅ 100% GRATIS (tidak pakai KV)
- * - ✅ Sangat cepat (no network calls)
- * - ✅ Cocok untuk traffic normal
+ * PROS:
+ * - ✅ No KV usage cost
+ * - ✅ Very fast (no network calls)
+ * - ✅ Suitable for normal traffic
  *
- * KEKURANGAN:
- * - ⚠️ Per worker instance (bukan global)
- * - ⚠️ Reset saat worker restart
+ * CONS:
+ * - ⚠️ Per Worker instance (not global)
+ * - ⚠️ Resets when the Worker restarts
  *
  * @example
  * // Global rate limit (100 requests per 15 minutes)

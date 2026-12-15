@@ -138,7 +138,7 @@ export function MultiSelectFilter({
                     type="button"
                     onClick={handleClear}
                     className="inline-flex items-center justify-center rounded-sm hover:bg-muted p-0.5 transition-colors"
-                    aria-label={`Hapus semua ${label.toLowerCase()}`}
+                    aria-label={`Clear all ${label.toLowerCase()}`}
                   >
                     <X className="h-4 w-4 opacity-50 hover:opacity-100" />
                   </button>

@@ -1,5 +1,5 @@
 # TRACKWISE - SIMPLE LOCAL DATABASE SETUP
-# Setup database lokal yang reliable
+# Reliable local database setup
 
 Write-Host "TRACKWISE - SIMPLE LOCAL DB SETUP" -ForegroundColor Cyan
 Write-Host "==================================" -ForegroundColor Cyan

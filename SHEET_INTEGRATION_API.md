@@ -1,8 +1,8 @@
-# TrackWise Sheet Integration API Documentation
+# TrackWISE Sheet Integration API Documentation
 
 ## Overview
 
-This document provides complete API documentation for integrating Google Sheets with TrackWise bug tracking system. The integration allows you to create and update bugs directly from Google Sheets.
+This document provides complete API documentation for integrating Google Sheets with TrackWISE bug tracking system. The integration allows you to create and update bugs directly from Google Sheets.
 
 ---
 
@@ -36,7 +36,7 @@ or
 x-trackwise-integration-token: YOUR_SHEET_SYNC_TOKEN
 ```
 
-> **Note:** Contact your TrackWise administrator to obtain the `SHEET_SYNC_TOKEN`.
+> **Note:** Contact your TrackWISE administrator to obtain the `SHEET_SYNC_TOKEN`.
 
 ---
 
@@ -318,7 +318,7 @@ When bugs are created or updated via the sheet integration:
 
 1. **Use externalId:** Always include `externalId` when creating bugs to enable future updates.
 
-2. **Email Resolution:** Use valid email addresses for `reporterEmail` and `assigneeEmail` that exist in TrackWise system.
+2. **Email Resolution:** Use valid email addresses for `reporterEmail` and `assigneeEmail` that exist in TrackWISE system.
 
 3. **Batch Operations:** You can send multiple bugs in a single request (up to 100 recommended).
 
@@ -331,7 +331,7 @@ When bugs are created or updated via the sheet integration:
 ## Example: Google Apps Script Integration
 
 ```javascript
-function syncBugsToTrackWise() {
+function syncBugsToTrackWISE() {
   const sheet = SpreadsheetApp.getActiveSheet();
   const data = sheet.getDataRange().getValues();
 

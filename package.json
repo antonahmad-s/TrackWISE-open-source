@@ -1,7 +1,7 @@
 {
   "name": "trackwise",
   "version": "1.0.0",
-  "description": "TrackWise - Professional Bug Tracking System",
+  "description": "TrackWISE - Professional Bug Tracking System",
   "type": "module",
   "license": "MIT",
   "engines": {

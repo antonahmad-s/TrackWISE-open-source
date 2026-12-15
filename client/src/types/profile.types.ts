@@ -6,7 +6,7 @@ export const UserSchema = z.object({
   username: z.string().min(3).max(30),
   email: z.string().email(),
   fullName: z.string().nullable(),
-  role: z.string(), // ✅ Terima role apa saja dari backend
+  role: z.string(), // ✅ Accept any role from the backend
   roleLabel: z.string().optional(), // ✅ Backend mengirim label
   roleColor: z.string().optional(), // ✅ Backend mengirim warna
   profilePicture: z.string().url().nullable().optional(),

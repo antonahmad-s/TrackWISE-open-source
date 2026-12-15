@@ -26,8 +26,8 @@ interface FilterSearchProps {
 export function FilterSearch({
   searchTerm,
   onChange,
-  placeholder = 'Cari bug...',
-  ariaLabel = 'Cari bug berdasarkan nomor atau judul',
+  placeholder = 'Search bugs...',
+  ariaLabel = 'Search bugs by number or title',
   debounceMs = 500, // Default 500ms debounce
 }: FilterSearchProps) {
   // Local state for immediate UI updates
@@ -92,7 +92,7 @@ export function FilterSearch({
             size="icon"
             className="h-7 w-7 rounded-sm hover:bg-muted"
             onClick={handleClear}
-            aria-label="Hapus pencarian"
+            aria-label="Clear search"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </Button>

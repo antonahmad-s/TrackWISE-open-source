@@ -8,7 +8,7 @@ export const API_BASE_URL =
   import.meta.env.VITE_API_URL?.replace('/api', '') ||
   'https://your-api.your-subdomain.workers.dev';
 
-// ✅ SOLUSI: Fallback mapping jika backend tidak kirim label/color
+// ✅ Fallback mapping used when the backend does not send a label/color
 export const DEFAULT_ROLE_LABELS: Record<string, string> = {
   superadmin: 'Super Admin',
   admin: 'Admin',
@@ -29,7 +29,7 @@ export const DEFAULT_ROLE_COLORS: Record<string, string> = {
   pm: 'bg-pink-500',
 } as const;
 
-// ✅ Helper functions untuk mendapatkan label/color dinamis
+// ✅ Helper functions to resolve a label/color dynamically
 export function getRoleLabel(role: string, customLabel?: string): string {
   if (customLabel) return customLabel;
   return DEFAULT_ROLE_LABELS[role] || role.toUpperCase();

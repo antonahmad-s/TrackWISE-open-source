@@ -152,7 +152,7 @@ export function renderBugCard(
 
   if (bug.url) {
     lines.push('');
-    lines.push(`[Open in TrackWise](${bug.url})`);
+    lines.push(`[Open in TrackWISE](${bug.url})`);
   }
 
   return lines.join('\n');
@@ -276,7 +276,7 @@ export function buildBugNotificationTemplate(
       break;
     default:
       lines = [
-        '*TrackWise — Bug Notification*',
+        '*TrackWISE — Bug Notification*',
         '',
         `*Project:* ${escapeMarkdown(bug.project_name || '-')}`,
         `*Bug:* #${escapeMarkdown(bug.id)} — *${escapeMarkdown(bug.title)}*`,

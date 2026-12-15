@@ -601,7 +601,7 @@ export async function sendEmailNotification(
 
     const config = await getEmailConfig();
     const info = await transport.sendMail({
-      from: `"TrackWise" <${config.from}>`,
+      from: `"TrackWISE" <${config.from}>`,
       to: recipientEmail,
       subject,
       html,
@@ -757,7 +757,7 @@ export async function sendRawEmail(options: {
   try {
     const config = await getEmailConfig();
     const info = await transport.sendMail({
-      from: `"TrackWise" <${config.from}>`,
+      from: `"TrackWISE" <${config.from}>`,
       to: options.to,
       subject: options.subject,
       html: sanitizedHtml,
@@ -840,7 +840,7 @@ const MAILERSEND_CONFIG = {
   apiKey: process.env.MAILERSEND_API_KEY,
   baseUrl: process.env.MAILERSEND_BASE_URL || 'https://api.mailersend.com/v1',
   fromEmail: process.env.MAILERSEND_FROM_EMAIL || process.env.EMAIL_FROM,
-  fromName: process.env.MAILERSEND_FROM_NAME || 'TrackWise',
+  fromName: process.env.MAILERSEND_FROM_NAME || 'TrackWISE',
   templates: {
     bug_assigned: process.env.MAILERSEND_TEMPLATE_BUG_ASSIGNED,
     bug_status_changed: process.env.MAILERSEND_TEMPLATE_BUG_STATUS_CHANGED,
@@ -894,7 +894,7 @@ async function getEmailProviderSettings() {
       mailersend_from_name:
         dbSettings?.mailersend_from_name ||
         process.env.MAILERSEND_FROM_NAME ||
-        'TrackWise',
+        'TrackWISE',
       mailersend_template_bug_assigned:
         dbSettings?.mailersend_template_bug_assigned || '',
       mailersend_template_bug_status_changed:
@@ -908,7 +908,7 @@ async function getEmailProviderSettings() {
       mailersend_template_test_email:
         dbSettings?.mailersend_template_test_email || '',
       from_email: dbSettings?.from_email || process.env.EMAIL_FROM || '',
-      from_name: dbSettings?.from_name || 'TrackWise',
+      from_name: dbSettings?.from_name || 'TrackWISE',
     };
 
     logger.email('📋 Merged settings:', {
@@ -941,7 +941,7 @@ async function getEmailProviderSettings() {
         process.env.MAILERSEND_BASE_URL || 'https://api.mailersend.com/v1',
       mailersend_from_email:
         process.env.MAILERSEND_FROM_EMAIL || process.env.EMAIL_FROM || '',
-      mailersend_from_name: process.env.MAILERSEND_FROM_NAME || 'TrackWise',
+      mailersend_from_name: process.env.MAILERSEND_FROM_NAME || 'TrackWISE',
       mailersend_template_bug_assigned: '',
       mailersend_template_bug_status_changed: '',
       mailersend_template_bug_commented: '',
@@ -949,7 +949,7 @@ async function getEmailProviderSettings() {
       mailersend_template_bug_updated: '',
       mailersend_template_test_email: '',
       from_email: process.env.EMAIL_FROM || '',
-      from_name: 'TrackWise',
+      from_name: 'TrackWISE',
     };
 
     logger.email('📋 Fallback settings (env only):', {
@@ -1156,7 +1156,7 @@ export async function sendMailerSendEmail(
           app_url: BASE_URL,
           current_year: new Date().getFullYear().toString(),
           notification_type: notification.type,
-          app_name: 'TrackWise',
+          app_name: 'TrackWISE',
           base_url: BASE_URL,
         },
       },
@@ -1329,8 +1329,8 @@ export async function sendMailerSendRawEmail(options: {
             data: {
               subject: options.subject,
               message:
-                options.html || options.text || 'Test email from TrackWise',
-              app_name: 'TrackWise',
+                options.html || options.text || 'Test email from TrackWISE',
+              app_name: 'TrackWISE',
               base_url: BASE_URL,
             },
           },

@@ -90,7 +90,7 @@ const defaultState: NotificationSettingsState = {
         required: true,
       },
       { key: 'assignee_name', sampleValue: 'Jane Smith', required: true },
-      { key: 'reporter_name', sampleValue: 'Anton Ahmad', required: true },
+      { key: 'reporter_name', sampleValue: 'Jane Doe', required: true },
       { key: 'priority', sampleValue: 'Critical', required: true },
       { key: 'severity', sampleValue: 'High', required: true },
     ],

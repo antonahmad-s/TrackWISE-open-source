@@ -159,8 +159,8 @@ export default function CreateBug() {
     const firstField = Object.keys(errors)[0] as
       keyof CreateBugFormData | undefined;
     const firstErrorMessage = firstField
-      ? errors[firstField]?.message || 'Form belum lengkap'
-      : 'Form belum lengkap';
+      ? errors[firstField]?.message || 'The form is incomplete'
+      : 'The form is incomplete';
 
     toast({
       title: 'Validation Error',

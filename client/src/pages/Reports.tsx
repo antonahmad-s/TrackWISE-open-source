@@ -142,8 +142,8 @@ const extractOptionValues = (
 
 /**
  * Normalize filter value with case-insensitive matching
- * Untuk status, pakai hardcoded normalizer karena workflow fixed
- * Untuk field lain, pakai dynamic parameter normalization
+ * For status, use the hardcoded normalizer because the workflow is fixed
+ * For other fields, use dynamic parameter normalization
  */
 const normalizeFilterValue = (
   key: keyof ReportFilters,

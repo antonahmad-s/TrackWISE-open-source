@@ -24,7 +24,7 @@ const pool = process.env.DATABASE_URL
   : new Pool({
       host: 'localhost',
       port: 5432,
-      database: 'TrackWise',
+      database: 'trackwise',
       user: 'postgres',
       password: process.env.DB_PASSWORD || '',
     });
@@ -144,13 +144,13 @@ async function seedDatabase() {
 
     const demoBugs = [
       {
-        title: 'Login button tidak responsive di mobile',
+        title: 'Login button is unresponsive on mobile',
         description:
-          'Button login tidak bisa diklik pada layar mobile dengan resolusi 375x667',
+          'The login button cannot be tapped on a 375x667 mobile screen',
         stepsToReproduce:
-          '1. Buka aplikasi di mobile\n2. Masuk ke halaman login\n3. Coba klik tombol login',
-        expectedBehavior: 'Button login bisa diklik dan mengarah ke dashboard',
-        actualBehavior: 'Button tidak merespon klik, tidak ada feedback visual',
+          '1. Open the app on mobile\n2. Go to the login page\n3. Tap the login button',
+        expectedBehavior: 'The login button works and redirects to the dashboard',
+        actualBehavior: 'The button does not respond and shows no visual feedback',
         status: 'new',
         priority: 'high',
         severity: 'major',
@@ -164,7 +164,7 @@ async function seedDatabase() {
       {
         title: 'API endpoint /api/users returns 500 error',
         description:
-          'Endpoint untuk mengambil daftar users mengembalikan error 500 ketika dipanggil',
+          'The endpoint that lists users returns a 500 error when called',
         stepsToReproduce: '1. Call GET /api/users\n2. Observe response',
         expectedBehavior: 'Return list of users with 200 status',
         actualBehavior: 'Returns 500 Internal Server Error',
@@ -179,13 +179,13 @@ async function seedDatabase() {
         tags: ['api', 'backend', 'critical'],
       },
       {
-        title: 'Dashboard chart tidak menampilkan data',
+        title: 'Dashboard chart shows no data',
         description:
-          'Chart di dashboard menunjukkan "No data available" padahal ada data di database',
+          'The dashboard chart shows "No data available" although data exists in the database',
         stepsToReproduce:
-          '1. Login ke aplikasi\n2. Buka dashboard\n3. Lihat chart section',
-        expectedBehavior: 'Chart menampilkan data statistik bugs',
-        actualBehavior: 'Chart kosong dengan message "No data available"',
+          '1. Log in\n2. Open the dashboard\n3. Look at the chart section',
+        expectedBehavior: 'The chart displays bug statistics',
+        actualBehavior: 'The chart is empty with the message "No data available"',
         status: 'testing',
         priority: 'medium',
         severity: 'minor',
@@ -197,13 +197,13 @@ async function seedDatabase() {
         tags: ['dashboard', 'chart', 'ui'],
       },
       {
-        title: 'Notification tidak muncul saat bug baru dibuat',
+        title: 'Notification is not shown when a new bug is created',
         description:
-          'Real-time notification tidak muncul untuk assignee ketika bug baru di-assign ke mereka',
+          'The real-time notification does not appear for the assignee when a bug is assigned to them',
         stepsToReproduce:
-          '1. User A create bug dan assign ke User B\n2. User B sedang online\n3. Check notification',
-        expectedBehavior: 'User B mendapat notification real-time',
-        actualBehavior: 'Notification tidak muncul, harus refresh page',
+          '1. User A creates a bug and assigns it to User B\n2. User B is online\n3. Check notifications',
+        expectedBehavior: 'User B receives a real-time notification',
+        actualBehavior: 'No notification appears until the page is refreshed',
         status: 'new',
         priority: 'medium',
         severity: 'minor',
@@ -215,13 +215,13 @@ async function seedDatabase() {
         tags: ['notification', 'websocket', 'realtime'],
       },
       {
-        title: 'File upload gagal untuk file > 5MB',
+        title: 'File upload fails for files larger than 5MB',
         description:
-          'Upload attachment gagal dengan error timeout untuk file berukuran lebih dari 5MB',
+          'Uploading an attachment times out for files larger than 5MB',
         stepsToReproduce:
-          '1. Buka bug detail\n2. Upload file > 5MB\n3. Observe error',
-        expectedBehavior: 'File berhasil diupload atau ada message size limit',
-        actualBehavior: 'Request timeout setelah 30 detik',
+          '1. Open a bug detail page\n2. Upload a file larger than 5MB\n3. Observe the error',
+        expectedBehavior: 'The file uploads, or a clear size-limit message is shown',
+        actualBehavior: 'Request times out after 30 seconds',
         status: 'resolved',
         priority: 'low',
         severity: 'trivial',
@@ -233,12 +233,12 @@ async function seedDatabase() {
         tags: ['upload', 'attachment', 'file'],
       },
       {
-        title: 'Dark mode tidak tersimpan di localStorage',
-        description: 'Setting dark mode hilang setelah user refresh page',
+        title: 'Dark mode is not persisted in localStorage',
+        description: 'The dark mode setting is lost after refreshing the page',
         stepsToReproduce:
-          '1. Toggle dark mode ON\n2. Refresh page\n3. Dark mode kembali ke light',
-        expectedBehavior: 'Dark mode setting persisted di localStorage',
-        actualBehavior: 'Dark mode reset ke default (light)',
+          '1. Turn dark mode on\n2. Refresh the page\n3. The theme falls back to light',
+        expectedBehavior: 'The dark mode setting is persisted in localStorage',
+        actualBehavior: 'Dark mode resets to the default (light)',
         status: 'closed',
         priority: 'low',
         severity: 'trivial',
@@ -250,13 +250,13 @@ async function seedDatabase() {
         tags: ['ui', 'theme', 'settings'],
       },
       {
-        title: 'Search bar tidak filter by environment',
+        title: 'Search bar does not filter by environment',
         description:
-          'Filter environment (DEV/UAT/Production) di search bar tidak berfungsi',
+          'The environment filter (dev/uat/production) in the search bar does not work',
         stepsToReproduce:
           '1. Go to bug list\n2. Select environment filter "Production"\n3. Observe results',
-        expectedBehavior: 'Hanya menampilkan bugs dari Production',
-        actualBehavior: 'Menampilkan semua bugs tanpa filter',
+        expectedBehavior: 'Only bugs from production are shown',
+        actualBehavior: 'All bugs are shown, ignoring the filter',
         status: 'new',
         priority: 'high',
         severity: 'major',
@@ -270,7 +270,7 @@ async function seedDatabase() {
       {
         title: 'Database connection pool exhausted',
         description:
-          'Aplikasi crash dengan error "too many clients" setelah 2 jam berjalan',
+          'The app crashes with a "too many clients" error after running for 2 hours',
         stepsToReproduce:
           '1. Start server\n2. Wait for 2 hours with normal traffic\n3. Server crashes',
         expectedBehavior: 'Connection pool properly managed',
@@ -310,7 +310,7 @@ async function seedDatabase() {
           bug.reporterId,
           bug.assigneeId,
           bug.environment,
-          'TrackWise', // Default project name
+          'TrackWISE', // Default project name
           'web-app', // Default service
           bug.browser,
           bug.version,

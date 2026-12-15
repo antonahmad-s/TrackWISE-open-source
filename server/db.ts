@@ -23,9 +23,9 @@ export const db = drizzle(pool, {
   casing: 'snake_case', // Map camelCase TS properties to snake_case DB columns
 });
 
-// Set timezone to Asia/Jakarta (WIB - UTC+7)
+// Use UTC for every session; clients format timestamps in the user's locale
 pool.on('connect', (client) => {
-  client.query("SET TIME ZONE 'Asia/Jakarta'");
+  client.query("SET TIME ZONE 'UTC'");
 });
 
 // Test connection and create tables if needed

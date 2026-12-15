@@ -67,9 +67,9 @@ export default function Login() {
           {/* Logo */}
           <div
             className="flex items-center justify-center gap-2 mb-2 -mt-12 select-none"
-            aria-label="TrackWise logo"
+            aria-label="TrackWISE logo"
           >
-            <img src={Logo} alt="TrackWise" className="h-48 -mb-16" />
+            <img src={Logo} alt="TrackWISE" className="h-48 -mb-16" />
           </div>
           <div className="space-y-2">
             <CardTitle as="h1" className="text-2xl text-center">

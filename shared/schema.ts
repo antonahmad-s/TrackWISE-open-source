@@ -354,7 +354,7 @@ export const bugs = pgTable(
     // Custom Fields - stores dynamic parameter values
     customFields: text('custom_fields'), // JSON string for custom parameter values
 
-    // Timestamps - with timezone support for WIB (GMT+7)
+    // Timestamps - stored with time zone support (UTC)
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .notNull()
       .defaultNow(),
@@ -1181,7 +1181,7 @@ export const emailProviderSettings = pgTable('email_provider_settings', {
   ),
   mailersendFromEmail: varchar('mailersend_from_email', { length: 255 }),
   mailersendFromName: varchar('mailersend_from_name', { length: 255 }).default(
-    'TrackWise'
+    'TrackWISE'
   ),
   mailersendTemplateBugAssigned: varchar('mailersend_template_bug_assigned', {
     length: 255,

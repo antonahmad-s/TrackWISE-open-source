@@ -5,13 +5,13 @@
       "Sid": "AllowListBucket",
       "Effect": "Allow",
       "Action": ["s3:ListBucket", "s3:GetBucketLocation"],
-      "Resource": "arn:aws:s3:::TrackWise-uploads"
+      "Resource": "arn:aws:s3:::trackwise-uploads"
     },
     {
       "Sid": "AllowObjectOperations",
       "Effect": "Allow",
       "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
-      "Resource": "arn:aws:s3:::TrackWise-uploads/*",
+      "Resource": "arn:aws:s3:::trackwise-uploads/*",
       "Condition": {
         "StringEquals": {
           "s3:x-amz-server-side-encryption": "AES256"

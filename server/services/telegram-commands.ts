@@ -110,7 +110,7 @@ export class TelegramCommandRegistry {
     await ctx.service['sendUserMessage'](
       ctx.chatId,
       '🔒 *Authentication Required*\n\n' +
-        'Please connect your TrackWise account first:\n' +
+        'Please connect your TrackWISE account first:\n' +
         '1. Use /subscribe <token> with a token from your profile\n' +
         '2. Or use /start to connect with your Telegram username',
       { parse_mode: 'Markdown' }
@@ -209,7 +209,7 @@ export function createTelegramCommandRegistry(
     async (ctx) => {
       await service['handleStartConnectCommand'](ctx.chatId, ctx.message);
     },
-    'Connect your TrackWise account',
+    'Connect your TrackWISE account',
     false,
     ['/connect']
   );
@@ -243,7 +243,7 @@ export function createTelegramCommandRegistry(
     async (ctx) => {
       await service['handleStatusCommand'](ctx.chatId);
     },
-    'Check TrackWise server status',
+    'Check TrackWISE server status',
     false
   );
 
