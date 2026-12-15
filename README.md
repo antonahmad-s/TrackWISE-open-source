@@ -69,6 +69,18 @@ If `SEED_DEMO_PASSWORD` is empty, a random password is generated and printed onc
 
 See `.env.example` and `.dev.vars.example` for the full list.
 
+### Telegram webhook (Cloudflare Workers)
+
+The Worker only accepts Telegram updates that carry your secret. Set it, then register the same value with Telegram:
+
+```bash
+wrangler secret put TELEGRAM_WEBHOOK_SECRET --config wrangler.workers.toml
+curl "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
+  -d "url=https://<your-worker-host>/api/telegram/webhook" \
+  -d "secret_token=<same value>"
+```n
+Without TELEGRAM_WEBHOOK_SECRET the webhook endpoint returns 503.
+
 ## Scripts
 
 | Command                 | Description                           |

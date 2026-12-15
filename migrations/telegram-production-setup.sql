@@ -250,6 +250,7 @@ ORDER BY tablename, policyname;
 -- 1. Go to Admin Panel > Settings > Telegram
 -- 2. Enter your Bot Token (from @BotFather)
 -- 3. Set Webhook URL: https://your-api.your-subdomain.workers.dev/api/telegram/webhook
+--    Pass secret_token=<TELEGRAM_WEBHOOK_SECRET> to setWebhook; the Worker rejects updates without it.
 -- 4. Enable Telegram integration
 -- 5. Test with /start command in Telegram
 -- ============================================
