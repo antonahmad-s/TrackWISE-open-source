@@ -44,3 +44,4 @@ id = "83132025609d4e819686a49c251ef43d"
 # wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 # wrangler secret put SUPABASE_ANON_KEY
 # wrangler secret put JWT_SECRET
+# wrangler secret put TELEGRAM_WEBHOOK_SECRET  (required for the Telegram webhook; register the same value as secret_token via Telegram setWebhook)

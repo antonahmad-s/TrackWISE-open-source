@@ -50,6 +50,7 @@ type Env = {
   METRICS_KV?: KVNamespace;
   VERSION?: string;
   SHEET_SYNC_TOKEN?: string;
+  TELEGRAM_WEBHOOK_SECRET?: string;
   ALLOWED_ORIGINS?: string;
   APP_URL?: string;
   SHEET_SYNC_REPORTER_ID?: string;
@@ -1928,7 +1929,7 @@ app.post('/api/auth/refresh', async (c) => {
     const { data: userData, error } = await sb
       .from('users')
       .select(
-        'id, email, username, role, full_name, profile_picture, created_at, updated_at'
+        'id, email, username, role, full_name, profile_picture, is_active, created_at, updated_at'
       )
       .eq('id', payload.sub)
       .single();
@@ -1938,6 +1939,17 @@ app.post('/api/auth/refresh', async (c) => {
         {
           success: false,
           message: 'User not found',
+        },
+        401
+      );
+    }
+
+    // Deactivated accounts must not be able to renew their session
+    if (Number(userData.is_active) !== 1) {
+      return c.json(
+        {
+          success: false,
+          message: 'Account is inactive',
         },
         401
       );
@@ -9282,8 +9294,35 @@ app.post('/api/telegram/generate-connect-token', authGuard, async (c) => {
 
 // Handle Telegram webhook (for bot updates)
 // Implements Telegram bot functionality using Supabase client (Workers-compatible)
+// Constant-time string comparison (avoids leaking secret prefix via timing)
+function safeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const x = enc.encode(a);
+  const y = enc.encode(b);
+  let diff = x.length ^ y.length;
+  const len = Math.max(x.length, y.length);
+  for (let i = 0; i < len; i++) {
+    diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  }
+  return diff === 0;
+}
 app.post('/api/telegram/webhook', async (c) => {
   try {
+    // Authenticate the caller: Telegram sends the secret registered via setWebhook
+    // (secret_token) in this header. Fail closed when no secret is configured.
+    const expectedSecret = c.env.TELEGRAM_WEBHOOK_SECRET;
+    if (!expectedSecret) {
+      return c.json(
+        { success: false, message: 'Telegram webhook not configured' },
+        503
+      );
+    }
+    const providedSecret =
+      c.req.header('X-Telegram-Bot-Api-Secret-Token') || '';
+    if (!safeEqual(providedSecret, expectedSecret)) {
+      return c.json({ success: false, message: 'Unauthorized' }, 401);
+    }
+
     const body = await c.req.json();
     const sb = supabase(c.env);
 
