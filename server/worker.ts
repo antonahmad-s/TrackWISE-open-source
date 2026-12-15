@@ -8639,6 +8639,28 @@ app.put('/api/telegram/user-settings', authGuard, async (c) => {
       updated_at: new Date().toISOString(),
     };
 
+    // A Telegram chat or user id can belong to one account only
+    for (const column of ['telegram_chat_id', 'telegram_user_id'] as const) {
+      const value = body[column];
+      if (value !== undefined && value !== null && String(value) !== '') {
+        const { data: taken } = await sb
+          .from('users')
+          .select('id')
+          .eq(column, String(value))
+          .neq('id', user.sub)
+          .limit(1);
+        if (taken && taken.length > 0) {
+          return c.json(
+            {
+              success: false,
+              message: 'This Telegram account is already linked to another user',
+            },
+            409
+          );
+        }
+      }
+    }
+
     if (body.telegram_user_id !== undefined) {
       updateData.telegram_user_id = body.telegram_user_id;
     }
@@ -9488,6 +9510,7 @@ app.post('/api/telegram/webhook', async (c) => {
                   .from('users')
                   .select('id, username, email')
                   .eq('id', userIdFromToken)
+                  .eq('is_active', 1)
                   .maybeSingle();
 
                 if (userError || !user) {
@@ -9498,6 +9521,13 @@ app.post('/api/telegram/webhook', async (c) => {
                   );
                   break;
                 }
+
+                // A chat can be linked to one account only: detach it elsewhere first
+                await sb
+                  .from('users')
+                  .update({ telegram_chat_id: null, telegram_user_id: null })
+                  .eq('telegram_chat_id', chatId.toString())
+                  .neq('id', user.id);
 
                 // Update user's Telegram info
                 const { error: updateError } = await sb
@@ -9547,8 +9577,9 @@ app.post('/api/telegram/webhook', async (c) => {
             // Find user by username
             const { data: user, error: userError } = await sb
               .from('users')
-              .select('id, username, telegram_username')
+              .select('id, username, telegram_username, telegram_chat_id')
               .eq('telegram_username', username)
+              .eq('is_active', 1)
               .maybeSingle();
 
             if (userError || !user) {
@@ -9559,6 +9590,27 @@ app.post('/api/telegram/webhook', async (c) => {
               );
               break;
             }
+
+            // Never overwrite an existing link through the username fallback; the
+            // owner must unlink first or use a connect token from Settings.
+            if (
+              user.telegram_chat_id &&
+              String(user.telegram_chat_id) !== chatId.toString()
+            ) {
+              await sendMessage(
+                chatId,
+                'This account is already linked to another Telegram chat. Use a connection link from Settings to relink.',
+                { message_type: 'welcome' }
+              );
+              break;
+            }
+
+            // A chat can be linked to one account only: detach it elsewhere first
+            await sb
+              .from('users')
+              .update({ telegram_chat_id: null, telegram_user_id: null })
+              .eq('telegram_chat_id', chatId.toString())
+              .neq('id', user.id);
 
             // Update user's Telegram info
             const { error: updateError } = await sb

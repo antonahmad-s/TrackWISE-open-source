@@ -220,8 +220,7 @@ export async function cleanupExpiredSessions(): Promise<number> {
   try {
     const result = await pool.query(
       `DELETE FROM user_sessions 
-       WHERE expires_at < CURRENT_TIMESTAMP 
-       AND is_revoked = false`
+       WHERE expires_at < CURRENT_TIMESTAMP`
     );
 
     const deletedCount = result.rowCount || 0;

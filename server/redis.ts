@@ -100,6 +100,8 @@ export const REDIS_KEYS = {
   revokedSession: (sessionId: string) => `revoked:${sessionId}`,
 
   // Login rate limiting (TTL = 5 minutes)
+  loginAttemptsAccount: (identifier: string) =>
+    `login_attempts_account:${identifier.toLowerCase().slice(0, 254)}`,
   loginAttempts: (identifier: string, ip: string) =>
     `login_attempts:${identifier}:${ip}`,
 

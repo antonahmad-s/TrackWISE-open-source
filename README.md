@@ -78,6 +78,7 @@ If `SEED_DEMO_PASSWORD` is empty, a random password is generated and printed onc
 | `JWT_SECRET`         | Secret used to sign tokens                                      |
 | `ALLOWED_ORIGINS`    | Comma-separated list of frontend origins allowed by CORS        |
 | `APP_URL`            | Public frontend URL, used for links in emails and notifications |
+| `TRUST_PROXY`        | `true` only behind a proxy that overwrites `X-Forwarded-For`    |
 | `SEED_DEMO_PASSWORD` | Password for demo users created by the seed scripts             |
 
 See `.env.example` and `.dev.vars.example` for the full list.

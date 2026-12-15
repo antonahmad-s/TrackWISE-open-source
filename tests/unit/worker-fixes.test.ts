@@ -183,3 +183,16 @@ describe('sheet import and admin-managed parameters', () => {
     ).toBe(true);
   });
 });
+
+describe('PUT /api/telegram/user-settings', () => {
+  it('rejects a chat id that is already linked to another account', async () => {
+    tables = { users: [{ id: 'someone-else' }] };
+    const res = await call('/api/telegram/user-settings', {
+      method: 'PUT',
+      role: 'qa',
+      body: JSON.stringify({ telegram_chat_id: '12345' }),
+    });
+    expect(res.status).toBe(409);
+    expect(calls.filter((c) => c.op === 'update')).toEqual([]);
+  });
+});

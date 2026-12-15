@@ -4,6 +4,8 @@
 // server/index-hono.ts - Hono-based development server
 import 'dotenv/config';
 import { Hono } from 'hono';
+import type { Context } from 'hono';
+import { getConnInfo } from '@hono/node-server/conninfo';
 import { cors } from 'hono/cors';
 import { logger as honoLogger } from 'hono/logger';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
@@ -28,7 +30,10 @@ import { bugParameters, insertBugParameterSchema } from '@shared/schema';
 // Production-grade security services
 import { initializeRedis, getRedisClient, REDIS_KEYS } from './redis';
 import { tokenService } from './services/token-service';
-import { isSessionRevoked } from './services/session-revocation';
+import {
+  isSessionRevoked,
+  cleanupExpiredSessions,
+} from './services/session-revocation';
 import {
   revokeAllUserSessions,
   revokeSession,
@@ -489,6 +494,25 @@ function stripReservedSheetKeys(value: unknown): Record<string, unknown> {
   );
 }
 
+/**
+ * Client IP for rate limiting and audit records. Forwarding headers are
+ * client-controlled, so they are only honored when TRUST_PROXY=true (set it only
+ * when a reverse proxy you control overwrites X-Forwarded-For).
+ */
+function getClientIp(c: Context): string {
+  if (process.env.TRUST_PROXY === 'true') {
+    const forwarded =
+      c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ||
+      c.req.header('x-real-ip')?.trim();
+    if (forwarded) return forwarded;
+  }
+  try {
+    return getConnInfo(c).remote.address || 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
 const sheetAuthGuard = async (c: any, next: any) => {
   const headerToken =
     c.req.header('x-sheet-token') ||
@@ -580,7 +604,7 @@ app.post('/api/auth/login', async (c) => {
     const identifier = body.username || body.email || '';
     const keepMeSignedIn = body.keepMeSignedIn || false;
     const ipAddress =
-      c.req.header('x-forwarded-for') || c.req.header('x-real-ip') || 'unknown';
+      getClientIp(c);
     const userAgent = c.req.header('user-agent') || 'unknown';
 
     logger.info('Login attempt', 'auth', { identifier, ipAddress });
@@ -601,6 +625,15 @@ app.post('/api/auth/login', async (c) => {
     try {
       const redis = getRedisClient();
       const rateLimitKey = REDIS_KEYS.loginAttempts(identifier, ipAddress);
+      // Per-account counter (independent of IP) limits distributed guessing
+      const accountKey = REDIS_KEYS.loginAttemptsAccount(identifier);
+      const accountAttempts = await redis.incr(accountKey);
+      if (accountAttempts === 1) {
+        await redis.expire(
+          accountKey,
+          SESSION_CONFIG.rateLimit.login.windowMs / 1000
+        );
+      }
       const attempts = await redis.incr(rateLimitKey);
 
       if (attempts === 1) {
@@ -610,7 +643,10 @@ app.post('/api/auth/login', async (c) => {
         );
       }
 
-      if (attempts > SESSION_CONFIG.rateLimit.login.maxAttempts) {
+      if (
+        attempts > SESSION_CONFIG.rateLimit.login.maxAttempts ||
+        accountAttempts > SESSION_CONFIG.rateLimit.login.maxAttempts * 4
+      ) {
         await logSecurityEvent({
           userId: null,
           eventType: SECURITY_EVENT_TYPES.LOGIN_RATE_LIMIT_EXCEEDED,
@@ -629,9 +665,17 @@ app.post('/api/auth/login', async (c) => {
         );
       }
     } catch (redisError) {
-      logger.warn('Rate limiting check failed, continuing without it', 'auth', {
+      // Fail closed: without the limiter, password guessing would be unthrottled
+      logger.error('Rate limiting check failed, rejecting login', 'auth', undefined, {
         error: redisError,
       });
+      return c.json(
+        {
+          success: false,
+          message: 'Service temporarily unavailable. Please try again shortly.',
+        },
+        503
+      );
     }
 
     // Verify password using storage
@@ -849,7 +893,7 @@ app.post('/api/auth/refresh', async (c) => {
 
     // Check for suspicious activity (IP change)
     const currentIp =
-      c.req.header('x-forwarded-for') || c.req.header('x-real-ip') || 'unknown';
+      getClientIp(c);
     if (session.ip_address && session.ip_address !== currentIp) {
       await logSecurityEvent({
         userId: session.user_id,
@@ -895,10 +939,33 @@ app.post('/api/auth/refresh', async (c) => {
       );
     }
 
-    // CRITICAL: Mark old token as used (for reuse detection)
-    await pool.query('UPDATE user_sessions SET used = true WHERE id = $1', [
-      session.id,
-    ]);
+    // CRITICAL: Atomically claim the old token. Only one concurrent request can
+    // flip used=false to true; any other request presenting the same token is
+    // treated as reuse.
+    const claimed = await pool.query(
+      'UPDATE user_sessions SET used = true WHERE id = $1 AND used = false RETURNING id',
+      [session.id]
+    );
+    if (claimed.rowCount === 0) {
+      await revokeTokenFamily(session.family_id, 'REFRESH_TOKEN_REUSE');
+      await logSecurityEvent({
+        userId: session.user_id,
+        eventType: SECURITY_EVENT_TYPES.REFRESH_TOKEN_REUSE,
+        severity: SECURITY_SEVERITY.CRITICAL,
+        description: 'Concurrent refresh token reuse detected',
+        metadata: {
+          sessionId: session.session_id,
+          familyId: session.family_id,
+        },
+      });
+      return c.json(
+        {
+          success: false,
+          message: 'Invalid refresh token - security violation detected',
+        },
+        401
+      );
+    }
 
     // Generate NEW token pair (rotation)
     const newTokenPair = await tokenService.generateTokenPair(
@@ -909,8 +976,12 @@ app.post('/api/auth/refresh', async (c) => {
       session.session_id // Link to parent session
     );
 
-    // Delete old session from database (after marking as used)
-    await pool.query('DELETE FROM user_sessions WHERE id = $1', [session.id]);
+    // Keep the rotated session as a revoked tombstone so replaying the old
+    // refresh token is detected as reuse (expired rows are cleaned up hourly).
+    await pool.query(
+      'UPDATE user_sessions SET is_revoked = true, revoked_at = CURRENT_TIMESTAMP WHERE id = $1',
+      [session.id]
+    );
 
     // Set new refresh token cookie
     setCookie(c, 'refresh_token', newTokenPair.refreshToken, {
@@ -984,7 +1055,7 @@ app.post('/api/auth/logout', async (c) => {
         eventType: SECURITY_EVENT_TYPES.LOGOUT_SUCCESS,
         severity: SECURITY_SEVERITY.LOW,
         description: 'User logged out successfully',
-        ipAddress: c.req.header('x-forwarded-for') || c.req.header('x-real-ip'),
+        ipAddress: getClientIp(c),
         userAgent: c.req.header('user-agent'),
       });
     }
@@ -1058,7 +1129,7 @@ app.post('/api/auth/logout-all', async (c) => {
       eventType: SECURITY_EVENT_TYPES.LOGOUT_ALL_DEVICES,
       severity: SECURITY_SEVERITY.MEDIUM,
       description: `User logged out from all devices (${revokedCount} sessions)`,
-      ipAddress: c.req.header('x-forwarded-for') || c.req.header('x-real-ip'),
+      ipAddress: getClientIp(c),
       userAgent: c.req.header('user-agent'),
       metadata: { sessionCount: revokedCount },
     });
@@ -2778,7 +2849,6 @@ app.onError((err, c) => {
   try {
     await initializeRedis();
     logger.info('✅ Redis initialized successfully');
-    console.log('[DEBUG] After Redis init, about to start server');
   } catch (error: any) {
     console.error('[ERROR] Redis init failed:', error);
     logger.error('Failed to initialize Redis', 'server', undefined, {
@@ -2790,41 +2860,33 @@ app.onError((err, c) => {
     );
   }
 
-  console.log('[DEBUG] About to log: Starting HTTP server');
   logger.info('📡 Starting HTTP server...');
-  console.log('[DEBUG] After log: Starting HTTP server');
 
   // Start HTTP server after Redis initialization
-  console.log('[DEBUG] About to parse PORT');
   const port = parseInt(process.env.PORT || '5002', 10);
-  console.log('[DEBUG] Port parsed:', port);
 
   try {
-    console.log('[DEBUG] About to call serve()');
-    console.log('[DEBUG] app.fetch type:', typeof app.fetch);
-    console.log('[DEBUG] Port value:', port);
 
     const serverOptions = {
       fetch: app.fetch,
       port,
     };
-    console.log('[DEBUG] Server options created');
 
     const serverCallback = (info: any) => {
-      console.log('[DEBUG] Server callback called with port:', info.port);
       console.log(`✅ Server listening on http://localhost:${info.port}`);
       console.log(`🔧 Environment: ${process.env.NODE_ENV || 'development'}`);
       console.log(`🗄️  Database: Connected`);
       console.log(
         `📦 Redis: ${process.env.REDIS_URL ? 'Connected' : 'Disabled'}`
       );
-      console.log('[DEBUG] All console logs completed in callback');
     };
-    console.log('[DEBUG] Server callback created');
 
-    console.log('[DEBUG] Calling serve...');
     const serverInstance = serve(serverOptions, serverCallback);
-    console.log('[DEBUG] Serve() returned:', typeof serverInstance);
+
+    // Remove expired and rotated session rows hourly
+    setInterval(() => {
+      void cleanupExpiredSessions();
+    }, 60 * 60 * 1000).unref();
 
     // Keep process alive - server is running
     // Without this, the process would exit when the async IIFE completes
@@ -2838,7 +2900,6 @@ app.onError((err, c) => {
       process.exit(0);
     });
 
-    console.log('[DEBUG] Signal handlers registered, server should stay alive');
   } catch (error: any) {
     logger.error('Failed to start server', 'server', undefined, {
       error: error.message,
