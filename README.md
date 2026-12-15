@@ -1,5 +1,8 @@
 # TrackWISE
 
+[![CI](https://github.com/antonahmad-s/TrackWISE-open-source/actions/workflows/ci.yml/badge.svg)](https://github.com/antonahmad-s/TrackWISE-open-source/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A bug tracking and project management system for software teams. React + Vite frontend, Hono backend (Node or Cloudflare Workers), PostgreSQL via Drizzle ORM.
 
 ## Features
@@ -47,6 +50,16 @@ npm run db:push   # create tables
 npm run dev       # frontend on :5173, API on the port set in .env
 ```
 
+### Run everything with Docker
+
+```bash
+export POSTGRES_PASSWORD='choose-a-password'
+export JWT_SECRET='choose-32-or-more-random-characters'
+docker compose --profile app up --build
+```
+
+This starts PostgreSQL, Redis and the app in development mode (frontend on http://localhost:5173, API on http://localhost:5000) and creates the tables on start. Without `--profile app` only PostgreSQL and Redis start.
+
 ### Demo data
 
 Demo users are not created by default. To create them, set a password and run the seed script:
@@ -73,7 +86,7 @@ See `.env.example` and `.dev.vars.example` for the full list.
 
 The Worker only accepts Telegram updates that carry your secret. Set it, then register the same value with Telegram:
 
-```bash
+````bash
 wrangler secret put TELEGRAM_WEBHOOK_SECRET --config wrangler.workers.toml
 curl "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
   -d "url=https://<your-worker-host>/api/telegram/webhook" \
@@ -105,3 +118,4 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 MIT. See [LICENSE](LICENSE).
+````
