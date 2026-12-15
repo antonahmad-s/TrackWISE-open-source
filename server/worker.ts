@@ -86,6 +86,23 @@ const extractOptionValues = (options: any) => {
  * Only works for 'select' and 'multiselect' type parameters
  * This allows new values from sheet imports to automatically appear in Report filters
  */
+// Keys the sheet integration uses to bind a bug to a spreadsheet row. Only the
+// sheet import routes may set them; user-supplied customFields must not.
+const RESERVED_SHEET_KEYS = [
+  'sheetRowId',
+  'sheet_row_id',
+  'externalId',
+  'sheetId',
+];
+function stripReservedSheetKeys(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).filter(
+      ([key]) => !RESERVED_SHEET_KEYS.includes(key)
+    )
+  );
+}
+
 const autoAddParameterOptions = async (
   sb: any,
   fieldName: string,
@@ -4068,7 +4085,13 @@ app.post('/api/integrations/sheets/bugs', sheetAuthGuard, async (c) => {
 
         // Auto-add new option values to parameters (for select/multiselect fields)
         // This ensures new values from sheet imports automatically appear in Report filters
+        // Parameters are admin-managed: only admins (or the sheet-token principal,
+        // which carries the admin role) may extend their options.
+        const callerRole = (c.get('user') as { role?: string } | undefined)?.role;
         try {
+          if (callerRole !== 'admin' && callerRole !== 'superadmin') {
+            throw new Error('skip-auto-add');
+          }
           // Core fields that are select types
           await autoAddParameterOptions(sb, 'projectName', projectName);
           await autoAddParameterOptions(sb, 'browser', row.browser);
@@ -4088,7 +4111,9 @@ app.post('/api/integrations/sheets/bugs', sheetAuthGuard, async (c) => {
           }
         } catch (autoAddError: any) {
           // Log but don't fail bug creation if auto-add fails
-          console.error('[AutoAddOptions] Error:', autoAddError);
+          if (autoAddError?.message !== 'skip-auto-add') {
+            console.error('[AutoAddOptions] Error:', autoAddError);
+          }
         }
 
         // Always use auto-increment for bug_number (it's an INTEGER column)
@@ -5016,7 +5041,7 @@ app.post('/api/bugs', authGuard, async (c) => {
       version: body.version || null,
       tags: body.tags || null,
       custom_fields: {
-        ...(body.customFields || {}),
+        ...stripReservedSheetKeys(body.customFields),
         serviceType: normalizedServiceType,
       },
     };
@@ -5325,10 +5350,7 @@ app.patch('/api/bugs/:id', authGuard, async (c) => {
     let customFieldsFromRequest: Record<string, any> = {};
 
     if (Object.prototype.hasOwnProperty.call(body, 'customFields')) {
-      const customPayload =
-        body.customFields && typeof body.customFields === 'object'
-          ? body.customFields
-          : {};
+      const customPayload = stripReservedSheetKeys(body.customFields);
       customFieldsFromRequest = customPayload; // Save for activity tracking
       updates.custom_fields = {
         ...currentCustomFields,
@@ -9608,6 +9630,7 @@ Need help? Contact your administrator.
               .from('users')
               .select('username, telegram_notifications_enabled')
               .eq('telegram_chat_id', chatId.toString())
+              .eq('is_active', 1)
               .maybeSingle();
 
             const statusText = user
@@ -9630,6 +9653,7 @@ Need help? Contact your administrator.
               .from('users')
               .select('id, username')
               .eq('telegram_chat_id', chatId.toString())
+              .eq('is_active', 1)
               .maybeSingle();
 
             if (!user) {
@@ -9698,6 +9722,7 @@ Need help? Contact your administrator.
               .from('users')
               .select('id')
               .eq('telegram_chat_id', chatId.toString())
+              .eq('is_active', 1)
               .maybeSingle();
 
             if (!user) {
@@ -9760,6 +9785,7 @@ Need help? Contact your administrator.
               .from('users')
               .select('id')
               .eq('telegram_chat_id', chatId.toString())
+              .eq('is_active', 1)
               .maybeSingle();
 
             if (!user) {
@@ -9811,6 +9837,7 @@ Need help? Contact your administrator.
               .from('users')
               .select('id, username')
               .eq('telegram_chat_id', chatId.toString())
+              .eq('is_active', 1)
               .maybeSingle();
 
             if (!user) {
@@ -9945,6 +9972,7 @@ Need help? Contact your administrator.
               .from('users')
               .select('id, username, telegram_notifications_enabled')
               .eq('telegram_chat_id', chatId.toString())
+              .eq('is_active', 1)
               .maybeSingle();
 
             if (!user) {
@@ -10050,6 +10078,7 @@ Need help? Contact your administrator.
               .from('users')
               .select('id, username')
               .eq('telegram_chat_id', chatId.toString())
+              .eq('is_active', 1)
               .maybeSingle();
 
             if (!user) {
@@ -10187,6 +10216,7 @@ Need help? Contact your administrator.
         .from('users')
         .select('id, username, telegram_notifications_enabled')
         .eq('telegram_chat_id', chatId.toString())
+        .eq('is_active', 1)
         .maybeSingle();
 
       if (!user) {
@@ -11831,6 +11861,38 @@ app.delete('/api/admin/users/:id', authGuard, async (c) => {
       );
     }
 
+    // Refuse first, before anything is deleted. Two plain equality queries avoid
+    // building a filter string from the path parameter.
+    const { data: reportedBugs, error: reportedErr } = await sb
+      .from('bugs')
+      .select('id')
+      .eq('reporter_id', userId)
+      .limit(1);
+    const { data: assignedBugs, error: assignedErr } = await sb
+      .from('bugs')
+      .select('id')
+      .eq('assignee_id', userId)
+      .limit(1);
+
+    if (reportedErr || assignedErr) {
+      console.error('Error checking bugs:', reportedErr || assignedErr);
+      return c.json(
+        { success: false, message: 'Failed to check user bugs' },
+        500
+      );
+    }
+
+    if ((reportedBugs?.length ?? 0) > 0 || (assignedBugs?.length ?? 0) > 0) {
+      return c.json(
+        {
+          success: false,
+          message:
+            'Cannot delete user with associated bugs. Please reassign or delete their bugs first.',
+        },
+        400
+      );
+    }
+
     // Delete related data first (cascade delete)
     // Note: If you have foreign key constraints with ON DELETE CASCADE,
     // this might not be necessary, but we'll do it explicitly for safety
@@ -11894,54 +11956,27 @@ app.delete('/api/admin/users/:id', authGuard, async (c) => {
     // 2. Set to NULL if your schema allows
     // 3. Prevent deletion if user has bugs
 
-    // Check if user has bugs
-    const { data: userBugs, error: bugsCheckError } = await sb
-      .from('bugs')
-      .select('id')
-      .or(`reporter_id.eq.${userId},assignee_id.eq.${userId}`)
-      .limit(1);
-
-    if (bugsCheckError) {
-      console.error('Error checking bugs:', bugsCheckError);
-      return c.json(
-        {
-          success: false,
-          message: 'Failed to check user bugs',
-          error: bugsCheckError.message,
-        },
-        500
-      );
-    }
-
-    if (userBugs && userBugs.length > 0) {
-      return c.json(
-        {
-          success: false,
-          message:
-            'Cannot delete user with associated bugs. Please reassign or delete their bugs first.',
-        },
-        400
-      );
-    }
-
     // Soft delete the user (set is_active = 0 instead of hard delete)
     // This prevents errors when adding new user with same username/email
     const { error: deleteError } = await sb
       .from('users')
-      .update({ is_active: 0 })
+      .update({
+        is_active: 0,
+        // Detach the Telegram binding so the bot stops serving this account
+        telegram_chat_id: null,
+        telegram_user_id: null,
+      })
       .eq('id', userId);
 
     if (deleteError) {
-      console.error('❌ Admin user delete error:', deleteError);
+      console.error('Admin user delete error:', deleteError);
       return c.json(
-        {
-          success: false,
-          message: 'Failed to delete user',
-          error: deleteError.message,
-        },
+        { success: false, message: 'Failed to delete user' },
         500
       );
     }
+
+    return c.json({ success: true, message: 'User deleted successfully' });
   } catch (error: any) {
     console.error('❌❌❌ Admin user delete endpoint EXCEPTION:', {
       error,

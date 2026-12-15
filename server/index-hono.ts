@@ -472,6 +472,23 @@ const authGuard = async (c: any, next: any) => {
 };
 
 // Allow sheet/webhook ingestion via shared token OR standard auth
+// Keys the sheet integration uses to bind a bug to a spreadsheet row. Only the
+// sheet import routes may set them; user-supplied customFields must not.
+const RESERVED_SHEET_KEYS = [
+  'sheetRowId',
+  'sheet_row_id',
+  'externalId',
+  'sheetId',
+];
+function stripReservedSheetKeys(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).filter(
+      ([key]) => !RESERVED_SHEET_KEYS.includes(key)
+    )
+  );
+}
+
 const sheetAuthGuard = async (c: any, next: any) => {
   const headerToken =
     c.req.header('x-sheet-token') ||
@@ -1932,7 +1949,7 @@ app.post('/api/bugs', authGuard, async (c) => {
       version: body.version || null,
       tags: body.tags || null,
       customFields: {
-        ...(body.customFields || {}),
+        ...stripReservedSheetKeys(body.customFields),
         serviceType: body.serviceType || '',
       },
       assigneeId: assigneeId ? String(assigneeId) : null,
@@ -2023,10 +2040,11 @@ app.patch('/api/bugs/:id', authGuard, async (c) => {
     if (body.assigneeId !== undefined) updateData.assigneeId = body.assigneeId;
     if (body.tags !== undefined) updateData.tags = body.tags;
     if (body.customFields !== undefined)
-      updateData.customFields = body.customFields;
+      updateData.customFields = stripReservedSheetKeys(body.customFields);
     if (body.serviceType !== undefined) {
       updateData.customFields = {
-        ...(updateData.customFields || body.customFields || {}),
+        ...(updateData.customFields ||
+          stripReservedSheetKeys(body.customFields)),
         serviceType: body.serviceType,
       };
     }
