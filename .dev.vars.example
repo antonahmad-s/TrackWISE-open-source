@@ -1,0 +1,9 @@
+# Cloudflare Workers local development secrets (used by `wrangler dev`).
+# Copy to .dev.vars. That file is git-ignored. Never commit real values.
+
+JWT_SECRET=
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+ALLOWED_ORIGINS=http://localhost:5173
+APP_URL=http://localhost:5173

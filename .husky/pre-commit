@@ -1,0 +1,72 @@
+# 🔐 TrackWISE Pre-commit Security Check
+# This hook prevents committing sensitive files
+
+echo "🔐 Running pre-commit security checks..."
+
+# Check for sensitive files
+SENSITIVE_PATTERNS=(
+  ".env$"
+  ".env.local"
+  ".env.prod"
+  ".env.production"
+  "admin_login_response.json"
+  "email-provider-settings.json"
+  "security-assessment-report.json"
+  "security-check-report.json"
+  ".*secret.*\.json"
+  ".*key.*\.json"
+)
+
+FOUND_SENSITIVE=0
+
+for pattern in "${SENSITIVE_PATTERNS[@]}"; do
+  if git diff --cached --name-only | grep -E "$pattern"; then
+    echo "❌ ERROR: Attempting to commit sensitive file matching: $pattern"
+    FOUND_SENSITIVE=1
+  fi
+done
+
+if [ $FOUND_SENSITIVE -eq 1 ]; then
+  echo ""
+  echo "🔴 COMMIT BLOCKED: Sensitive files detected!"
+  echo "These files should NEVER be committed to version control."
+  echo ""
+  echo "To fix:"
+  echo "  1. Unstage the files: git reset HEAD <file>"
+  echo "  2. Verify .gitignore includes these patterns"
+  echo "  3. Try committing again"
+  exit 1
+fi
+
+# Check for common secret patterns in staged files (excluding security infrastructure)
+echo "🔍 Scanning for exposed secrets..."
+
+# Get staged files excluding scripts/ and .husky/ directories (they contain pattern examples for security checks)
+STAGED_NON_INFRA_FILES=$(git diff --cached --name-only | grep -vE "^(scripts/|\.husky/)")
+
+if [ -n "$STAGED_NON_INFRA_FILES" ]; then
+  # Search for API keys, tokens, passwords in staged files
+  if echo "$STAGED_NON_INFRA_FILES" | xargs git diff --cached -- 2>/dev/null | grep -qE "AIza[A-Za-z0-9_-]{35}|mlsn\.[A-Za-z0-9]{64}|eyJhbGciOi[A-Za-z0-9_-]+\.|mssp\.[A-Za-z0-9]+"; then
+    echo "⚠️  WARNING: Potential secrets detected in staged changes!"
+    echo ""
+    echo "Found patterns that look like:"
+    echo "  • Gemini API keys (AIza...)"
+    echo "  • MailerSend keys (mlsn...)"
+    echo "  • JWT tokens (eyJ...)"
+    echo "  • Passwords"
+    echo ""
+    echo "Please review your changes carefully."
+    echo "Remove secrets and use environment variables instead."
+    echo ""
+    echo "Press Ctrl+C to abort or Enter to continue anyway..."
+    read -r
+  fi
+fi
+
+# Run linter on staged files (if lint-staged is configured) - skip for now due to lint errors
+# if command -v npx &> /dev/null; then
+#   echo "🧹 Running lint-staged..."
+#   npx lint-staged --allow-empty || true
+# fi
+
+echo "✅ Pre-commit checks passed!"

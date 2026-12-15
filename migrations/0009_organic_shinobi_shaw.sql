@@ -1,0 +1,26 @@
+CREATE INDEX "idx_bugs_status" ON "bugs" USING btree ("status");--> statement-breakpoint
+CREATE INDEX "idx_bugs_priority" ON "bugs" USING btree ("priority");--> statement-breakpoint
+CREATE INDEX "idx_bugs_severity" ON "bugs" USING btree ("severity");--> statement-breakpoint
+CREATE INDEX "idx_bugs_environment" ON "bugs" USING btree ("environment");--> statement-breakpoint
+CREATE INDEX "idx_bugs_service" ON "bugs" USING btree ("service");--> statement-breakpoint
+CREATE INDEX "idx_bugs_project_name" ON "bugs" USING btree ("project_name");--> statement-breakpoint
+CREATE INDEX "idx_bugs_reporter_id" ON "bugs" USING btree ("reporter_id");--> statement-breakpoint
+CREATE INDEX "idx_bugs_assignee_id" ON "bugs" USING btree ("assignee_id");--> statement-breakpoint
+CREATE INDEX "idx_bugs_created_at" ON "bugs" USING btree ("created_at");--> statement-breakpoint
+CREATE INDEX "idx_bugs_updated_at" ON "bugs" USING btree ("updated_at");--> statement-breakpoint
+CREATE INDEX "idx_bugs_status_priority" ON "bugs" USING btree ("status","priority");--> statement-breakpoint
+CREATE INDEX "idx_bugs_status_created_at" ON "bugs" USING btree ("status","created_at");--> statement-breakpoint
+CREATE INDEX "idx_bugs_assignee_status" ON "bugs" USING btree ("assignee_id","status");--> statement-breakpoint
+CREATE INDEX "idx_bugs_reporter_created_at" ON "bugs" USING btree ("reporter_id","created_at");--> statement-breakpoint
+CREATE INDEX "idx_comments_bug_id" ON "comments" USING btree ("bug_id");--> statement-breakpoint
+CREATE INDEX "idx_comments_user_id" ON "comments" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "idx_comments_created_at" ON "comments" USING btree ("created_at");--> statement-breakpoint
+CREATE INDEX "idx_comments_bug_created" ON "comments" USING btree ("bug_id","created_at");--> statement-breakpoint
+CREATE INDEX "idx_notifications_user_id" ON "notifications" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "idx_notifications_is_read" ON "notifications" USING btree ("is_read");--> statement-breakpoint
+CREATE INDEX "idx_notifications_created_at" ON "notifications" USING btree ("created_at");--> statement-breakpoint
+CREATE INDEX "idx_notifications_user_created" ON "notifications" USING btree ("user_id","created_at");--> statement-breakpoint
+CREATE INDEX "idx_notifications_user_unread" ON "notifications" USING btree ("user_id","is_read","created_at");--> statement-breakpoint
+CREATE INDEX "idx_users_username" ON "users" USING btree ("username");--> statement-breakpoint
+CREATE INDEX "idx_users_email" ON "users" USING btree ("email");--> statement-breakpoint
+CREATE INDEX "idx_users_role" ON "users" USING btree ("role");

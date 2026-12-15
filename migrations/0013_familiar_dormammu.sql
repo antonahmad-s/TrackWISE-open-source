@@ -1,0 +1,2 @@
+DROP INDEX "idx_telegram_notification_settings_user_id_unique";--> statement-breakpoint
+ALTER TABLE "telegram_notification_settings" ADD CONSTRAINT "telegram_notification_settings_user_id_unique" UNIQUE("user_id");

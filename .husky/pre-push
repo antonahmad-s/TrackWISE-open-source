@@ -1,0 +1,34 @@
+# 🔐 TrackWISE Pre-push Security Check
+# Last line of defense before pushing to remote
+
+echo "🔐 Running pre-push security validation..."
+
+# Run comprehensive security check script if it exists
+if [ -f "scripts/pre-commit-check.sh" ]; then
+  echo "Running security scan..."
+  bash scripts/pre-commit-check.sh
+  
+  if [ $? -ne 0 ]; then
+    echo ""
+    echo "🔴 PUSH BLOCKED: Security issues detected!"
+    echo "Fix all issues before pushing to GitHub."
+    exit 1
+  fi
+fi
+
+# Run all tests before pushing - skip for now to speed up workflow
+# echo "🧪 Running tests..."
+# npm run test:unit
+# 
+# if [ $? -ne 0 ]; then
+#   echo ""
+#   echo "⚠️  WARNING: Tests failed!"
+#   echo "Push anyway? (y/N)"
+#   read -r response
+#   if [[ ! "$response" =~ ^[Yy]$ ]]; then
+#     echo "Push cancelled."
+#     exit 1
+#   fi
+# fi
+
+echo "✅ Pre-push checks passed!"

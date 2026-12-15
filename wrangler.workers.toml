@@ -1,0 +1,46 @@
+# Backend Worker Configuration
+
+name = "trackwise-backend"
+
+main = "server/worker.ts"
+
+compatibility_date = "2024-09-23"
+
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = true
+
+# Environment Variables
+
+[vars]
+
+NODE_ENV = "production"
+
+SESSION_MAX_AGE_DAYS = "7"
+
+VERSION = "1.1.0"
+
+SUPABASE_URL = "https://your-project-ref.supabase.co"
+
+# Cloudflare R2 - file uploads (images, spreadsheets, etc.)
+
+[[r2_buckets]]
+
+binding = "UPLOADS_BUCKET"
+
+bucket_name = "trackwise-uploads"
+
+# Cloudflare KV - rate limiting & metrics
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "8351491cc73a419e9bd06f9796745e56"
+
+[[kv_namespaces]]
+binding = "METRICS_KV"
+id = "83132025609d4e819686a49c251ef43d"
+
+# IMPORTANT: Set secrets via CLI (jangan hardcode di sini!)
+# wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+# wrangler secret put SUPABASE_ANON_KEY
+# wrangler secret put JWT_SECRET
