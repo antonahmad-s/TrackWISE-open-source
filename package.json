@@ -189,7 +189,7 @@
     "terser": "^5.44.0",
     "ts-jest": "^29.4.4",
     "typescript": "5.6.3",
-    "vite": "^7.1.12",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.43.0",
     "zod-validation-error": "^4.0.2"
