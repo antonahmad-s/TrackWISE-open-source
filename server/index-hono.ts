@@ -818,7 +818,8 @@ app.post('/api/auth/refresh', async (c) => {
     if (
       !session ||
       new Date(session.expires_at) < new Date() ||
-      session.is_revoked === 1
+      session.is_revoked === true ||
+      (await isSessionRevoked(session.session_id))
     ) {
       return c.json(
         {

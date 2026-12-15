@@ -52,13 +52,12 @@ export async function revokeSession(
     }
 
     // Mark as revoked in database
-    await db.run(
-      `UPDATE user_sessions 
-       SET is_revoked = 1, 
-           revoked_at = datetime('now'), 
-           revocation_reason = ?
-       WHERE session_id = ?`,
-      [reason, sessionId]
+    await pool.query(
+      `UPDATE user_sessions
+       SET is_revoked = true,
+           revoked_at = CURRENT_TIMESTAMP
+       WHERE session_id = $1`,
+      [sessionId]
     );
 
     logger.info('Session revoked successfully', {

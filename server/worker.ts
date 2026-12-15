@@ -336,6 +336,36 @@ app.use('*', async (c, next) => {
   await next();
 });
 // --- CORS Configuration ---
+function getAllowedOrigins(env: Env | undefined): string[] {
+  // Configure allowed origins with the ALLOWED_ORIGINS variable
+  // (comma-separated, e.g. "https://app.example.com,https://staging.example.com").
+  const configured = String(env?.ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  return ['http://localhost:5173', 'http://localhost:5000', ...configured];
+}
+
+// CSRF defence: the session cookie is SameSite=None, so reject state-changing
+// requests that a browser sent from an origin that is not allowlisted.
+// Requests without an Origin header (server-to-server, curl, webhooks, Apps
+// Script) are not browser cross-site requests and pass through.
+app.use('*', async (c, next) => {
+  const method = c.req.method;
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+    return next();
+  }
+  const origin = c.req.header('Origin');
+  if (
+    origin &&
+    origin !== new URL(c.req.url).origin &&
+    !getAllowedOrigins(c.env).includes(origin)
+  ) {
+    return c.json({ success: false, message: 'Origin not allowed' }, 403);
+  }
+  return next();
+});
+
 app.use(
   '*',
   cors({
@@ -343,18 +373,7 @@ app.use(
       // Allow requests with no origin (mobile apps, curl, server-to-server)
       if (!origin) return '*';
 
-      // Configure allowed origins with the ALLOWED_ORIGINS variable
-      // (comma-separated, e.g. "https://app.example.com,https://staging.example.com").
-      const configured = String(c.env?.ALLOWED_ORIGINS ?? '')
-        .split(',')
-        .map((o) => o.trim())
-        .filter(Boolean);
-
-      const allowedOrigins = [
-        'http://localhost:5173',
-        'http://localhost:5000',
-        ...configured,
-      ];
+      const allowedOrigins = getAllowedOrigins(c.env);
 
       // MUST return the origin string, or undefined to reject.
       return allowedOrigins.includes(origin) ? origin : undefined;
@@ -381,16 +400,6 @@ app.use('*', async (c, next) => {
   c.header('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
   c.header('Cross-Origin-Resource-Policy', 'cross-origin');
   c.header('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  c.header('Access-Control-Allow-Origin', c.req.header('Origin') || '*');
-  c.header('Access-Control-Allow-Credentials', 'true');
-  c.header(
-    'Access-Control-Allow-Methods',
-    'GET, POST, PUT, DELETE, PATCH, OPTIONS'
-  );
-  c.header(
-    'Access-Control-Allow-Headers',
-    'Content-Type, Authorization, X-Requested-With, x-csrf-token, X-CSRF-Token'
-  );
 
   // Content Security Policy (CSP) for XSS prevention
   const csp = [
@@ -798,7 +807,6 @@ app.get('/health', (c) =>
     service: 'trackwise-backend',
   })
 );
-
 
 // --- Auth Guard Middleware ---
 const authGuard = async (c: any, next: any) => {
@@ -11397,6 +11405,18 @@ app.post('/api/admin/users', authGuard, async (c) => {
     const body = await c.req.json();
     const sb = supabase(c.env);
 
+    // Only a superadmin may create another superadmin
+    if (body.role === 'superadmin' && user.role !== 'superadmin') {
+      return c.json(
+        {
+          success: false,
+          message:
+            'Unauthorized: Only a superadmin can assign the superadmin role',
+        },
+        403
+      );
+    }
+
     // Check if username already exists (only check active users)
     const { data: existingUsername, error: usernameCheckError } = await sb
       .from('users')
@@ -11547,6 +11567,35 @@ app.put('/api/admin/users/:id', authGuard, async (c) => {
     const body = await c.req.json();
 
     const sb = supabase(c.env);
+
+    // Privilege ceiling: only a superadmin may grant the superadmin role or
+    // modify an existing superadmin account.
+    if (user.role !== 'superadmin') {
+      if (body.role === 'superadmin') {
+        return c.json(
+          {
+            success: false,
+            message:
+              'Unauthorized: Only a superadmin can assign the superadmin role',
+          },
+          403
+        );
+      }
+      const { data: targetUser } = await sb
+        .from('users')
+        .select('role')
+        .eq('id', userId)
+        .maybeSingle();
+      if (targetUser?.role === 'superadmin') {
+        return c.json(
+          {
+            success: false,
+            message: 'Unauthorized: Only a superadmin can modify a superadmin',
+          },
+          403
+        );
+      }
+    }
 
     // Prepare update data
     const updateData: any = {
